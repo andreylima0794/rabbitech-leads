@@ -188,3 +188,19 @@ corrigiu**, com o motivo. Só entram decisões que realmente aconteceram.
 - **Limitação conhecida:** ao editar no meio do número, o cursor pula para o fim do campo, porque o
   React reescreve o valor a cada alteração. Apagar um caractere da máscara (parêntese, espaço ou
   hífen) não tem efeito, porque a máscara o recoloca. Não foi tratado, para manter a máscara simples.
+
+## Revisão final — defeito encontrado no teste manual do responsável (27/11/2026)
+
+### Foco não voltava ao botão "+ Novo lead" ao fechar o painel
+
+- **Como foi encontrado:** no teste à mão do responsável, no Safari. Ele abriu o painel com o
+  clique do mouse, fechou com o X e apertou Enter: nada aconteceu. O responsável **isolou a
+  condição**: só acontece quando o painel é aberto com o clique do mouse no Safari; aberto pelo
+  teclado, funciona.
+- **Defeito do código gerado pela IA:** o `SidePanel` devolvia o foco a `document.activeElement`,
+  guardado ao abrir. No Safari, o clique do mouse não foca o botão, e o elemento guardado era o
+  `<body>`.
+- **Causa:** confirmada pela leitura do código. A IA **não** testou no Safari.
+- **Correção:** proposta pela IA e aprovada pelo responsável. O painel passou a receber a referência
+  do botão que o abriu (`returnFocusRef`). Um teste automático foi escrito antes da correção, falhou
+  com o código anterior e passou com a correção (especificação, §19).

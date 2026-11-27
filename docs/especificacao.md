@@ -810,7 +810,7 @@ Feito pelo responsável, no navegador, com a API rodando via `node src/server.js
 - [x] Foco ao fechar, com o painel **aberto pelo teclado**: o foco volta ao botão mesmo fechando
   com o mouse (testado várias vezes; o Enter reabre o painel).
 - [ ] **Pendente:** Option+Tab dentro do painel: conferir se o foco fica dentro dele.
-- [ ] **Pendente — defeito (§13.9):** aberto com o clique do mouse, o foco não volta ao botão.
+- [x] **Defeito (§13.9), corrigido:** aberto com o clique do mouse, o foco não voltava ao botão.
 - [ ] **Não informado:** foco inicial em "Não" no aviso de descarte; clique fora sem dados (fecha
   direto); arrastar uma seleção de dentro para fora (não fecha).
 
@@ -851,7 +851,8 @@ Feito pelo responsável, no navegador, com a API rodando via `node src/server.js
 
 ### 13.9 Defeito: foco não volta ao botão quando o painel é aberto com o mouse
 
-- [ ] **Pendente.** Encontrado no teste à mão do responsável: "abri o painel com o clique do mouse
+- [x] **Resolvido** no commit `fix: return focus to the trigger button on panel close` (§19).
+- Encontrado no teste à mão do responsável: "abri o painel com o clique do mouse
   em '+ Novo lead', fechei com o X e apertei Enter: nada aconteceu, o foco não voltou ao botão. Só
   ocorre quando o painel é aberto com o clique do mouse no Safari; aberto pelo teclado, funciona."
 
@@ -1056,3 +1057,36 @@ do responsável em `src/App.test.tsx`, com um `fetch` simulado de 3 páginas que
 - [x] Critério 3: ao trocar de página, a lista anterior continua na tela, esmaecida, e nunca pisca
   em branco.
 - [x] "Tentar de novo" da faixa, depois de uma falha real, trouxe a lista de volta (§13.2).
+
+---
+
+## 19. Registro da correção do foco ao fechar o painel (§13.9)
+
+- **Defeito:** encontrado no teste à mão do responsável, que isolou a condição: só acontece quando
+  o painel é aberto com o **clique do mouse no Safari**; aberto pelo teclado, funciona.
+- **Causa** (confirmada pela leitura do código; a IA **não** testou no Safari): ao abrir, o
+  `SidePanel` guardava `document.activeElement` para devolver o foco ao fechar. No Safari do macOS,
+  o clique do mouse não dá foco ao botão, então o elemento guardado era o `<body>`, e
+  `body.focus()` não leva o foco a lugar nenhum.
+- **Correção** (aprovada pelo responsável):
+  - `SidePanel.tsx`: prop opcional `returnFocusRef`. Ao fechar, o foco vai para
+    `returnFocusRef.current`; sem a prop, continua indo para o elemento focado ao abrir.
+  - `App.tsx`: `useRef` no botão "+ Novo lead", passado como `returnFocusRef`. Vale para todos os
+    caminhos de fechamento: X, Cancelar, Esc, clique fora, "Sim" no descarte e o fechamento
+    automático depois do sucesso.
+- **Teste automático** (`src/App.test.tsx`, "painel — foco ao fechar"):
+  - No jsdom, `fireEvent.click` também não dá foco ao botão, como o clique do mouse no Safari.
+  - O jsdom não tem `showModal()`/`close()` (Q7). O teste usa um substituto mínimo, **só nesse
+    bloco**, que abre e fecha pelo atributo `open`, e o remove no `afterEach`.
+  - **Antes da correção** (rodado contra o código anterior):
+
+    ```
+    × aberto por clique (que não dá foco ao botão, como no Safari), devolve o foco ao "+ Novo lead"
+    Expected element with focus: <button …>
+    Received element with focus: <input autocomplete="name" …>
+    Tests  1 failed | 5 passed (6)
+    ```
+
+  - **Depois da correção:** `tsc -b`, `npm run lint` e `npm run build` sem erros;
+    `Test Files 4 passed (4)`, `Tests 32 passed (32)`.
+- **Ainda não testado à mão no Safari** depois da correção.

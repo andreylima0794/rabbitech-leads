@@ -74,8 +74,6 @@ npm run build             # tsc -b + build do Vite
   Tab normal só passa por campos de texto e pela barra de endereço (padrão do Safari, que pula
   botões); é preciso Option+Tab para chegar aos botões. Registrado como diferença; o código não
   foi alterado.
-- **Foco não volta ao botão quando o painel é aberto com o mouse (Safari):** defeito encontrado no
-  teste à mão, ainda não corrigido (ver "Pendente").
 - **Foco depois de um "Tentar de novo" da listagem que dá certo:** a faixa sai da tela junto com o
   botão que tinha o foco, e o foco do teclado volta ao `body`. Não foi tratado.
 - **Lista antiga na tela:** quando a consulta falha, a tabela continua mostrando os dados da última
@@ -88,18 +86,18 @@ npm run build             # tsc -b + build do Vite
 
 ## Testes
 
-`npm test`: 4 arquivos, 31 testes. Só o `fetch` é simulado, e só nos testes.
+`npm test`: 4 arquivos, 32 testes. Só o `fetch` é simulado, e só nos testes.
 
 | Arquivo | Cobre |
 |---|---|
-| `src/App.test.tsx` | concorrência pela tela inteira, com timers falsos: **(a)** resposta antiga que chega depois da nova não sobrescreve a tabela; **(b)** cliques rápidos no filtro geram uma chamada, com o último filtro. Também: trocar o filtro a partir da página 2 consulta a página 1; ao trocar de página, as linhas anteriores continuam na tela durante o carregamento; falha → faixa de aviso → "Tentar de novo" → a lista volta |
+| `src/App.test.tsx` | concorrência pela tela inteira, com timers falsos: **(a)** resposta antiga que chega depois da nova não sobrescreve a tabela; **(b)** cliques rápidos no filtro geram uma chamada, com o último filtro. Também: trocar o filtro a partir da página 2 consulta a página 1; ao trocar de página, as linhas anteriores continuam na tela durante o carregamento; falha → faixa de aviso → "Tentar de novo" → a lista volta; o painel aberto por clique devolve o foco ao "+ Novo lead" ao fechar (com um substituto mínimo de `showModal()`/`close()`, só nesse teste) |
 | `src/components/LeadForm.test.tsx` | formulário + hook, sem o painel: erros só depois do primeiro envio e em tempo real; e-mail inválido barrado; 400 com a mensagem do servidor e sem "Tentar de novo"; 500 e rede com texto fixo e "Tentar de novo"; valores mantidos após falhas; sucesso com status "Novo"; dois envios seguidos geram uma chamada |
 | `src/utils/validation.test.ts` | regra de e-mail, campos vazios ou só com espaços, telefone incompleto |
 | `src/utils/phone.test.ts` | `formatPhone`: vazio, 10 e 11 dígitos, texto colado com letras e símbolos, mais de 11 dígitos |
 
 **Prova de que os testes detectam o bug.** Cada proteção foi removida temporariamente, o teste
-foi rodado e o código foi restaurado com `git checkout` (registro completo nas §14, §17 e §18 da
-especificação).
+foi rodado e o código foi restaurado com `git checkout` (registro completo nas §14, §17, §18 e §19
+da especificação).
 
 - Sem a flag de ignorar (`useLeadsQuery.ts`):
 
@@ -125,7 +123,16 @@ especificação).
   Tests  1 failed | 4 passed (5)
   ```
 
-Com as proteções restauradas, a suíte inteira passa.
+- Foco ao fechar o painel (`SidePanel.tsx`): o teste foi escrito antes da correção e rodado contra
+  o código anterior:
+
+  ```
+  × aberto por clique (que não dá foco ao botão, como no Safari), devolve o foco ao "+ Novo lead"
+    expect(element).toHaveFocus() — recebeu o foco: <input autocomplete="name" …>
+  Tests  1 failed | 5 passed (6)
+  ```
+
+Com as proteções no lugar, a suíte inteira passa.
 
 ### Roteiro manual e o que foi testado à mão
 
@@ -161,8 +168,6 @@ Testado à mão pelo responsável, com a API no modo padrão (detalhes na §13 d
 
 **Pendente:**
 
-- [ ] **defeito:** aberto com o clique do mouse no Safari, o painel não devolve o foco ao botão ao
-  fechar (com o teclado, funciona);
 - [ ] Option+Tab dentro do painel: conferir se o foco fica dentro dele;
 - [ ] foco do teclado depois do "Tentar de novo" da listagem (limitação conhecida, ver acima);
 - [ ] redesenho visual: botões de navegação que esticam e filtro que muda de largura com a marca
