@@ -1,0 +1,77 @@
+/* <dialog> encostado à direita, altura total, sobre a página. */
+.panel {
+  inset: 0 0 0 auto;
+  width: min(440px, 100vw);
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: -8px 0 32px rgba(10, 11, 19, 0.18);
+}
+
+.panel[open] {
+  animation: slide-in 200ms ease-out;
+}
+
+/* Fundo: escurece levemente e desfoca a página (que não é empurrada nem redimensionada). */
+.panel::backdrop {
+  background: rgba(10, 11, 19, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* O conteúdo ocupa todo o <dialog>: assim um clique com target = <dialog> só pode vir do backdrop. */
+.content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 700;
+  font-stretch: 112.5%;
+}
+
+.body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-5);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+@media (max-width: 767px) {
+  .panel {
+    width: 100vw;
+  }
+}

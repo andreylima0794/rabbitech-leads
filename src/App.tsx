@@ -1,11 +1,19 @@
+import { useState } from 'react'
 import styles from './App.module.css'
+import { ConfirmDialog } from './components/ConfirmDialog'
+import { LeadForm } from './components/LeadForm'
 import { LeadsTable } from './components/LeadsTable'
 import { ListNotice } from './components/ListNotice'
 import { Pagination } from './components/Pagination'
+import { SidePanel } from './components/SidePanel'
 import { StatusFilter } from './components/StatusFilter'
+import { useLeadForm } from './hooks/useLeadForm'
 import { useLeadsQuery } from './hooks/useLeadsQuery'
+import buttons from './styles/buttons.module.css'
 import type { StatusFilter as StatusFilterValue } from './types/lead'
 import { describeQuery, formatLeadCount } from './utils/format'
+
+const LEAD_FORM_ID = 'lead-form'
 
 const LIST_ERROR_TITLE = 'Não foi possível carregar os leads.'
 const LIST_ERROR_DESCRIPTION =
@@ -24,6 +32,30 @@ function describeSelection(status: StatusFilterValue, page: number): string {
 function App() {
   const { selected, displayed, isLoading, error, isRetrying, changeStatus, changePage, retry } =
     useLeadsQuery()
+
+  // ---- Painel de cadastro (Etapa 7: abrir/fechar e descarte; envio na Etapa 8) ----
+  const leadForm = useLeadForm()
+  const [isPanelOpen, setPanelOpen] = useState(false)
+  const [isDiscardConfirmOpen, setDiscardConfirmOpen] = useState(false)
+
+  function closePanel() {
+    setPanelOpen(false)
+    leadForm.reset() // fechar sem enviar limpa os campos (P14)
+  }
+
+  /** X, Cancelar, Esc ou clique fora: com dados digitados, pede confirmação (P2). */
+  function requestClosePanel() {
+    if (leadForm.isDirty) {
+      setDiscardConfirmOpen(true)
+    } else {
+      closePanel()
+    }
+  }
+
+  function confirmDiscard() {
+    setDiscardConfirmOpen(false)
+    closePanel()
+  }
 
   // A consulta selecionada falhou (ou um "Tentar de novo" dela está em andamento).
   const hasFailure = error !== null || isRetrying
@@ -58,8 +90,17 @@ function App() {
 
       <main className={styles.container}>
         <div className={styles.pageHeader}>
-          <h1 className={styles.pageTitle}>Leads</h1>
-          <p className={styles.total}>{totalText}</p>
+          <div>
+            <h1 className={styles.pageTitle}>Leads</h1>
+            <p className={styles.total}>{totalText}</p>
+          </div>
+          <button
+            type="button"
+            className={`${buttons.button} ${buttons.primary}`}
+            onClick={() => setPanelOpen(true)}
+          >
+            + Cadastrar lead
+          </button>
         </div>
 
         <div className={styles.toolbar}>
@@ -141,6 +182,49 @@ function App() {
           </>
         )}
       </main>
+
+      <SidePanel
+        open={isPanelOpen}
+        title="Novo lead"
+        onRequestClose={requestClosePanel}
+        footer={
+          <>
+            <button
+              type="button"
+              className={`${buttons.button} ${buttons.secondary}`}
+              onClick={requestClosePanel}
+            >
+              Cancelar
+            </button>
+            {/* O envio é implementado na Etapa 8. */}
+            <button
+              type="submit"
+              form={LEAD_FORM_ID}
+              className={`${buttons.button} ${buttons.primary}`}
+              disabled
+            >
+              Cadastrar
+            </button>
+          </>
+        }
+      >
+        <LeadForm
+          id={LEAD_FORM_ID}
+          values={leadForm.values}
+          onFieldChange={leadForm.setField}
+          onSubmit={() => {
+            /* Etapa 8 */
+          }}
+        />
+        {/* Dentro do painel de propósito: ver o comentário em ConfirmDialog. */}
+        <ConfirmDialog
+          open={isDiscardConfirmOpen}
+          title="Descartar as informações digitadas?"
+          message="Os dados preenchidos no cadastro serão perdidos."
+          onConfirm={confirmDiscard}
+          onCancel={() => setDiscardConfirmOpen(false)}
+        />
+      </SidePanel>
     </>
   )
 }

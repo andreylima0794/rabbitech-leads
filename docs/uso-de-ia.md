@@ -135,3 +135,23 @@ corrigiu**, com o motivo. Só entram decisões que realmente aconteceram.
   isso, os cliques rápidos passaram a gerar 1 chamada, que sai cerca de 306 ms após o último
   clique.
 - Nenhum código da aplicação foi alterado por causa disso.
+
+## Etapa 7 — defeitos do código gerado, encontrados no teste no navegador
+
+- **Foco após "Sim" na confirmação:**
+  - Primeira versão: o painel e a confirmação eram irmãos.
+  - O teste mostrou que o foco ia para o `<body>`, e não para o botão "+ Cadastrar lead". O painel
+    tentava devolver o foco enquanto a confirmação ainda deixava a página inerte.
+  - Correção: a confirmação passou a ser filha do painel, e o `keydown` dela não propaga.
+- **`scrollbar-gutter: stable` (sugestão da própria IA, revertida):**
+  - Foi adicionado para evitar que o layout deslocasse ao travar a rolagem.
+  - A captura de tela mostrou uma faixa de 15 px do fundo ao lado do painel.
+  - Uma tentativa de compensar com `right` negativo não funcionou, porque o navegador recorta
+    essa faixa.
+  - A regra foi removida (detalhes na especificação, §15).
+- **Limitação da ferramenta de teste:**
+  - A captura fora da tela não avança animações CSS. Na primeira medição, o painel parecia
+    deslocado (`x=1265`).
+  - Para medir a posição final, a animação foi desligada **só no script de teste**.
+  - O efeito de desfoque (`backdrop-filter`) não apareceu na captura, então não foi verificado
+    visualmente.

@@ -1,0 +1,32 @@
+.dialog {
+  width: min(400px, calc(100vw - 32px));
+  padding: var(--space-5);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 16px 48px rgba(10, 11, 19, 0.28);
+}
+
+/* Fundo extra sobre o painel, sem novo desfoque (o painel já está acima do fundo desfocado). */
+.dialog::backdrop {
+  background: rgba(10, 11, 19, 0.3);
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 700;
+  font-stretch: 112.5%;
+}
+
+.message {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}

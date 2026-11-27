@@ -80,6 +80,16 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/*
+ * Com um <dialog> modal aberto, a página atrás não rola.
+ * (Sem scrollbar-gutter: stable de propósito — a faixa reservada fica visível
+ * ao lado do painel. Em sistemas com barra clássica a página desloca ~15 px
+ * atrás do fundo desfocado; com barra sobreposta, nada muda.)
+ */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 body {
   margin: 0;
   min-height: 100vh;

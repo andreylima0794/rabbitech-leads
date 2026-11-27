@@ -221,7 +221,7 @@ um canto chanfrado sutil via `clip-path` no cabeçalho, sujeito a aprovação. O
 ┌───────────────────────────────────────────────────────────────────────┐
 │ ████ Gestão de clientes (faixa #0a0b13, texto #d9d9d9)                 │  cabeçalho da marca
 ├───────────────────────────────────────────────────────────────────────┤
-│ Leads                                              [ + Novo lead ]     │  título (Archivo 700)
+│ Leads                                          [ + Cadastrar lead ]    │  título (Archivo 700)
 │ 42 leads                                                               │  total = `total` da API
 │                                                                        │
 │ Status  [ Todos | Novo | Em contato | Convertido ]   ◌ Carregando…     │  filtro + indicador
@@ -240,7 +240,7 @@ um canto chanfrado sutil via `clip-path` no cabeçalho, sujeito a aprovação. O
   1200 px e respiro lateral de 24 px (16 px no mobile).
 - O título (Archivo 700, cerca de 28 px) é o elemento dominante. O total vem logo abaixo, em
   `#404850` e 14–16 px.
-- O botão "Novo lead" é o **único** elemento preenchido em `#0a0b13` na área de conteúdo.
+- O botão "+ Cadastrar lead" (era "Novo lead"; ver §15) é o **único** elemento preenchido em `#0a0b13` na área de conteúdo.
 
 **Filtro:**
 
@@ -300,7 +300,7 @@ um canto chanfrado sutil via `clip-path` no cabeçalho, sujeito a aprovação. O
   contêiner e a página nunca rola na horizontal.
 - **< 768 px:**
   - o painel ocupa 100% da largura;
-  - o título e o botão "Novo lead" se empilham;
+  - o título e o botão "+ Cadastrar lead" se empilham;
   - o filtro pode rolar na horizontal;
   - a paginação mostra só Anterior / "Página X de Y" / Próxima.
 
@@ -511,7 +511,7 @@ invalidadas tenham tido sucesso. Nesse caso:
   1. Mostra a mensagem de sucesso **dentro do painel**: "Lead *Nome* cadastrado com status Novo."
   2. Mantém essa mensagem por `SUCCESS_MESSAGE_MS` (1200 ms, constante nomeada, dentro de 1–1,5 s).
      Durante esse intervalo o painel também não fecha (Q3b).
-  3. Depois fecha o painel, limpa o formulário e devolve o foco ao botão "Novo lead".
+  3. Depois fecha o painel, limpa o formulário e devolve o foco ao botão "+ Cadastrar lead".
   4. Recarrega a listagem na página 1, **mantendo o filtro** (P5). O filtro nunca muda para "Novo"
      automaticamente.
 
@@ -567,7 +567,7 @@ As mensagens fixas foram aprovadas em Q9 com estas condições:
   - ao abrir, vai para o campo Nome;
   - o Tab é cíclico dentro do painel (o tratamento do primeiro e do último focável complementa o
     `showModal()`, para o foco não sair para a barra do navegador);
-  - ao fechar, volta ao botão "Novo lead".
+  - ao fechar, volta ao botão "+ Cadastrar lead".
 - **Fundo inerte:** feito nativamente pelo `showModal()`. Não há clique nem foco nos elementos da
   página.
 - **Confirmação de descarte:**
@@ -785,3 +785,26 @@ Feito pelo responsável, no navegador, com a API rodando via `node src/server.js
   a tabela, que é exatamente o bug que a flag impede.
 - **Com a flag restaurada**, o arquivo ficou idêntico ao commit (`git diff` vazio), e os dois testes
   passaram (`Tests 2 passed (2)`).
+
+---
+
+## 15. Registro da Etapa 7 — painel lateral e confirmação de descarte
+
+- **Rótulo do botão que abre o painel:** "+ Cadastrar lead". A §5.1 previa "+ Novo lead". O pedido
+  da Etapa 7 chamou o botão de "Cadastrar", mas "Cadastrar" já é o envio dentro do painel. Este
+  rótulo é uma proposta e **aguarda aprovação**; o título do painel continua "Novo lead".
+- **Confirmação dentro do painel:** o `ConfirmDialog` é renderizado como filho do `SidePanel`. Os
+  efeitos do filho rodam antes dos do pai, então no "Sim" a confirmação fecha primeiro e o painel
+  devolve o foco ao botão por último. Como irmãos, o foco ia para o `<body>` (defeito encontrado
+  no teste no navegador). O `keydown` da confirmação não propaga, para o Esc dela não chegar ao
+  painel.
+- **Rolagem travada:** `html:has(dialog[open]) { overflow: hidden }`. Não foi usado
+  `scrollbar-gutter: stable`, porque a faixa reservada fica visível ao lado do painel. Com barra
+  de rolagem clássica (Windows), a página desloca cerca de 15 px atrás do fundo desfocado; com
+  barra sobreposta (macOS, celular), não há deslocamento.
+- **Clique fora:** só fecha se o `pointerdown` e o `click` acontecerem no fundo. Assim, arrastar uma
+  seleção de texto de dentro para fora não fecha o painel. Na confirmação, o clique fora não faz
+  nada.
+- **Esc:** tratado no `keydown` (com `preventDefault`) e também no evento `cancel`. Os dois caminhos
+  passam pela mesma regra de "tem dados digitados?".
+- **Botão "Cadastrar":** fica desabilitado até a Etapa 8.
