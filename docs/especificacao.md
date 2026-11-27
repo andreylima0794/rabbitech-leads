@@ -105,7 +105,8 @@ atual entrega o **oxlint**. Foi mantido o linter que o template fornece, que é 
 - A configuração do template ativa `react/rules-of-hooks`, mas **não** ativa a regra
   `react/exhaustive-deps`, que confere as dependências do `useEffect`.
 - Essa regra existe no oxlint e só exige uma linha no `.oxlintrc.json`, sem dependência nova.
-- A decisão de ativá-la fica para o responsável, antes da Etapa 3.
+- **Decisão (aprovada na Etapa 2):** `react/exhaustive-deps` ativada como `error`. É o único
+  desvio da configuração original do template.
 
 **Testes** (P17, somente `devDependencies`, versões de 26/11/2026):
 

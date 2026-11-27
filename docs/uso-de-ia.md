@@ -77,3 +77,21 @@ corrigiu**, com o motivo. Só entram decisões que realmente aconteceram.
   mostrar o teste falhando e restaurar a flag.
 - **Motivo** *(inferido pela IA, aguardando confirmação)*: um teste que nunca foi visto falhando
   não prova que detecta o bug. Separar os testes deixa claro qual garantia cada um cobre.
+
+---
+
+## Etapa 1 → Etapa 2 (26/11/2026)
+
+### Linter do template e regra de dependências dos hooks
+
+- **Contexto:** a especificação previa manter o ESLint do template (P10). Ao criar o projeto, a IA
+  verificou que o template atual (`create-vite` 9.4.0, `react-ts`) traz o **oxlint** no lugar do
+  ESLint. O oxlint foi mantido, porque a intenção da P10 era ficar com o linter que o template
+  fornece.
+- **Sugestão da IA:** a configuração do template ativa `react/rules-of-hooks`, mas não
+  `react/exhaustive-deps`. A IA propôs ativá-la, porque a listagem depende de um `useEffect` com
+  flag de ignorar e debounce, e uma dependência esquecida faria o efeito usar parâmetros antigos.
+- **Decisão do responsável:** **aprovada**. Ativar `react/exhaustive-deps`, rodar o lint e
+  registrar em commit separado (`chore: enable exhaustive-deps lint rule`).
+- **Motivo:** dito pelo responsável ao aprovar. É uma decisão explícita sobre a ferramenta,
+  justificada pelo requisito de concorrência.
