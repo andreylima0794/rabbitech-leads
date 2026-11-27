@@ -324,6 +324,7 @@ um canto chanfrado sutil via `clip-path` no cabeçalho, sujeito a aprovação. O
 └── src/
     ├── main.tsx                    ponto de entrada
     ├── App.tsx / App.module.css    compõe a página: liga listagem, painel e recarga pós-cadastro
+    ├── App.test.tsx                testes de concorrência pela tela: fora de ordem (a) e debounce (b)
     ├── config.ts                   API_BASE_URL, PAGE_SIZE=10, FILTER_DEBOUNCE_MS=300, SUCCESS_MESSAGE_MS=1200
     ├── types/
     │   └── lead.ts                 Lead, LeadStatus, LeadOrigem, NewLead, StatusFilter, envelopes, LeadsPage
@@ -331,7 +332,6 @@ um canto chanfrado sutil via `clip-path` no cabeçalho, sujeito a aprovação. O
     │   └── leadsApi.ts             listLeads(), createLead(), ApiError, NetworkError
     ├── hooks/
     │   ├── useLeadsQuery.ts        consulta, debounce, flag de ignorar, estados, dados exibidos × selecionados
-    │   ├── useLeadsQuery.test.tsx  teste de concorrência (respostas fora de ordem)
     │   └── useLeadForm.ts          valores, erros, tentativa de envio, isSubmitting, sucesso, "tem dados"
     ├── utils/
     │   ├── validation.ts           validateLead(): obrigatórios + regra de e-mail (P1b)
@@ -619,7 +619,8 @@ mock.
 
 **Cenários mínimos:**
 
-1. **Concorrência** (`useLeadsQuery.test.tsx`). São **dois testes distintos**, todos com **timers
+1. **Concorrência** (`src/App.test.tsx`; originalmente previsto em `useLeadsQuery.test.tsx`, movido para
+   testar **a tela** — o `App` inteiro renderizado —, e não só o estado do hook). São **dois testes distintos**, todos com **timers
    falsos** (`vi.useFakeTimers()`) e sem depender de tempo real.
    - **(a) Respostas fora de ordem.**
      - Disparar duas consultas em sequência.
@@ -651,6 +652,9 @@ mock.
 **`<dialog>` nos testes (Q7):**
 
 - Antes de escrever os testes, verificar se o jsdom suporta `showModal()`/`close()`.
+  **Resultado (Etapa 6):** jsdom 31.0.1 tem `HTMLDialogElement`, mas **não** implementa
+  `showModal()` nem `close()` ("is not a function"). Confirma a decisão de testar o formulário sem o
+  `<dialog>`.
 - Os testes de validação e de cadastro renderizam o `LeadForm` **diretamente, sem o `<dialog>`**.
   Assim, o eventual substituto de teste fica mínimo.
 - O comportamento real do `<dialog>` (foco, inerte, Esc, clique fora, confirmação) é validado no
@@ -756,3 +760,28 @@ Feito pelo responsável, no navegador, com a API rodando via `node src/server.js
   tinha o foco, e o foco do teclado fica sem destino definido (volta ao `body`).
   - Decidir para onde levar o foco nesse caso: por exemplo, a tabela ou o título "Leads".
   - Observado na Etapa 5. Não é requisito daquela etapa; tratar na revisão final, se aprovado.
+
+---
+
+## 14. Registro da Etapa 6 — prova de que o teste (a) detecta o bug
+
+- **Procedimento:**
+  1. Comentar as duas linhas `if (ignore) return` de `src/hooks/useLeadsQuery.ts`.
+  2. Rodar `npx vitest run`.
+  3. Restaurar com `git checkout -- src/hooks/useLeadsQuery.ts`.
+  4. Rodar de novo.
+- **Sem a flag**, o teste (a) falhou, e o (b) passou:
+
+  ```
+  × (a) resposta antiga que chega DEPOIS da mais nova não sobrescreve a tela
+    AssertionError: expected [ 'Lead Novo 1', 'Lead Novo 2', …(1) ] to deeply equal [ 'Lead Convertido 1', …(2) ]
+    - "Lead Convertido 1" / "Lead Convertido 2" / "Lead Convertido 3"
+    + "Lead Novo 1" / "Lead Novo 2" / "Lead Novo 3"
+  ✓ (b) cliques rápidos no filtro geram uma única chamada, com o último filtro
+  Tests  1 failed | 1 passed (2)
+  ```
+
+  A resposta antiga (Novo, 1000 ms) chegou depois da mais nova (Convertido, 100 ms) e sobrescreveu
+  a tabela, que é exatamente o bug que a flag impede.
+- **Com a flag restaurada**, o arquivo ficou idêntico ao commit (`git diff` vazio), e os dois testes
+  passaram (`Tests 2 passed (2)`).
