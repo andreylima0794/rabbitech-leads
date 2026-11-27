@@ -9,6 +9,12 @@ interface LeadsTableProps {
   isLoading: boolean
   /** Texto do estado vazio (consulta bem-sucedida sem resultados). */
   emptyMessage: string
+  /**
+   * Quando as linhas são de outra consulta (filtro/página diferentes do
+   * selecionado), descreve de onde elas vêm — ex.: "Todos — página 2".
+   * A tabela é marcada visualmente e a legenda fica visível.
+   */
+  staleSource?: string | null
 }
 
 const COLUMNS = ['Nome', 'E-mail', 'Telefone', 'Origem', 'Status', 'Criado em'] as const
@@ -21,16 +27,26 @@ const STATUS_CLASS: Record<LeadStatus, string> = {
   Convertido: styles.statusConvertido,
 }
 
-export function LeadsTable({ leads, isLoading, emptyMessage }: LeadsTableProps) {
+export function LeadsTable({ leads, isLoading, emptyMessage, staleSource }: LeadsTableProps) {
   const isInitialLoading = leads === null
+  const isStale = Boolean(staleSource) && !isInitialLoading
+
+  const wrapperClass = [
+    styles.wrapper,
+    isLoading && !isInitialLoading ? styles.refreshing : '',
+    isStale ? styles.stale : '',
+  ].join(' ')
 
   return (
-    <div
-      className={`${styles.wrapper} ${isLoading && !isInitialLoading ? styles.refreshing : ''}`}
-      aria-busy={isLoading}
-    >
+    <div className={wrapperClass} aria-busy={isLoading}>
       <table className={styles.table}>
-        <caption className={styles.visuallyHidden}>Lista de leads</caption>
+        {isStale ? (
+          <caption className={styles.staleCaption}>
+            Exibindo: <strong>{staleSource}</strong>
+          </caption>
+        ) : (
+          <caption className={styles.visuallyHidden}>Lista de leads</caption>
+        )}
         <thead>
           <tr>
             {COLUMNS.map((column) => (

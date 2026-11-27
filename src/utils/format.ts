@@ -22,6 +22,11 @@ export function formatDateTime(iso: string): string {
   return `${parts.day}/${parts.month}/${parts.year} ${parts.hour}:${parts.minute}`
 }
 
+/** "Todos — página 2", "Convertido — página 1". */
+export function describeQuery(status: string, page: number): string {
+  return `${status} — página ${page}`
+}
+
 /** "Nenhum lead", "1 lead", "42 leads". */
 export function formatLeadCount(total: number): string {
   if (total === 0) return 'Nenhum lead'

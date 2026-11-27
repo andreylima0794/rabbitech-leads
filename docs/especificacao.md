@@ -389,12 +389,15 @@ Estado único: `{ status: StatusFilter, page: number, reloadKey: number, debounc
 
 | Ação | Novo estado | Debounce |
 |---|---|---|
-| Trocar o filtro | `status = novo`, `page = 1`, `debounce = true` | sim, `FILTER_DEBOUNCE_MS` (300 ms, ajustável de 300 a 400) |
+| Trocar o filtro | `status = novo`, `page = 1`, `debounce = true` — **numa única atualização de estado** (nunca sai `status` novo com página antiga) | sim, `FILTER_DEBOUNCE_MS` = **300 ms** (calibrado na Etapa 4, ver `docs/uso-de-ia.md`) |
 | Trocar a página | `page = n`, `debounce = false` | não |
 | "Tentar de novo" | `reloadKey + 1`, mesmos `status` e `page` | não |
 | Cadastro concluído (após fechar o painel) | `page = 1`, `reloadKey + 1`, **filtro mantido** (P5) | não |
 
 - `'Todos'` gera `GET /leads?page=N&limit=10`, sem `status`.
+- Clicar no filtro ou na página que já estão selecionados não gera consulta.
+- Enquanto o filtro selecionado difere do exibido, a paginação fica desabilitada, porque o total de
+  páginas na tela é do outro filtro.
 - Nunca há filtragem ou contagem local. O total exibido é o `total` da resposta aceita.
 
 ### 7.2 Concorrência: flag de ignorar com invalidação imediata

@@ -11,6 +11,24 @@
   opacity: 0.7;
 }
 
+/* Linhas de outra consulta (filtro/página diferentes do selecionado). */
+.stale {
+  border-left: 4px solid var(--color-brand-slate);
+}
+
+.staleCaption {
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-page);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 13px;
+  text-align: left;
+}
+
+.staleCaption strong {
+  color: var(--color-text);
+}
+
 .table {
   width: 100%;
   min-width: 760px;

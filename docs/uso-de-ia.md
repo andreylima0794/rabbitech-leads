@@ -95,3 +95,43 @@ corrigiu**, com o motivo. Só entram decisões que realmente aconteceram.
   registrar em commit separado (`chore: enable exhaustive-deps lint rule`).
 - **Motivo:** dito pelo responsável ao aprovar. É uma decisão explícita sobre a ferramenta,
   justificada pelo requisito de concorrência.
+
+---
+
+## Etapa 4 (27/11/2026)
+
+### Calibração do debounce do filtro (300–400 ms)
+
+- **Pedido do responsável:** começar com 300 ms, testar de 300 a 400 ms com a aplicação rodando
+  e anotar aqui o valor escolhido.
+- **Como foi medido:**
+  - no navegador (WebKit), com a API real no modo padrão;
+  - sequências de 3 cliques no filtro, com intervalos de 250, 320, 370 e 420 ms;
+  - 3 repetições para cada combinação de debounce e intervalo.
+
+  | Debounce | 250 ms | 320 ms | 370 ms | 420 ms | Espera média do último clique até a tabela atualizar |
+  |---|---|---|---|---|---|
+  | 300 ms | 1 chamada | 3 chamadas | 3 chamadas | 3 chamadas | 863 ms (680–1035) |
+  | 350 ms | 1 | 1 | 3 | 3 | 929 ms (726–1122) |
+  | 400 ms | 1 | 1 | 1 | 3 | 971 ms (756–1123) |
+
+  A espera inclui a latência proposital da API (300–800 ms).
+- **Valor escolhido: 300 ms.** É uma escolha da IA com base na medição, e o responsável pode
+  ajustá-la.
+- **Motivo:**
+  - O debounce é pago em **toda** troca de filtro, inclusive no clique único, que é o caso mais
+    comum.
+  - Subir para 350 ou 400 ms só economiza requisições quando os cliques ficam entre 300 e 400 ms
+    de distância.
+  - A correção da tela não depende do debounce: as respostas extras são descartadas pela flag de
+    ignorar. Nas medições, a tabela terminou no último filtro com qualquer um dos três valores.
+
+### Ambiente de teste no navegador (registro técnico)
+
+- Os primeiros testes de cliques rápidos mostraram 3 chamadas para cliques a 80 ms de distância.
+- **Causa:** o WebKit segura em 1 s os timers de páginas ocultas, e a janela da ferramenta de
+  teste é oculta. Os intervalos reais medidos foram de ~1000 ms, e não de 80 ms.
+- A economia de timers foi desligada **somente na ferramenta de teste** (fora do repositório). Com
+  isso, os cliques rápidos passaram a gerar 1 chamada, que sai cerca de 306 ms após o último
+  clique.
+- Nenhum código da aplicação foi alterado por causa disso.

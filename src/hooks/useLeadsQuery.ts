@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { FILTER_DEBOUNCE_MS } from '../config'
 import { listLeads } from '../services/leadsApi'
 import type { LeadsPage, StatusFilter } from '../types/lead'
 
@@ -8,6 +9,12 @@ export interface LeadsQuery {
   page: number
   /** Incrementado pelo "Tentar de novo" para repetir a mesma consulta. */
   reloadKey: number
+  /**
+   * Se a requisição desta consulta deve esperar FILTER_DEBOUNCE_MS antes de sair.
+   * Só a troca de filtro liga isto; página e "Tentar de novo" saem na hora.
+   * Não faz parte da chave: muda QUANDO a requisição sai, não O QUE ela busca.
+   */
+  debounce: boolean
 }
 
 /** Dados efetivamente exibidos: o último sucesso aceito, junto com os parâmetros de origem. */
@@ -25,7 +32,7 @@ function queryKey({ status, page, reloadKey }: LeadsQuery): string {
   return `${status}|${page}|${reloadKey}`
 }
 
-const INITIAL_QUERY: LeadsQuery = { status: 'Todos', page: 1, reloadKey: 0 }
+const INITIAL_QUERY: LeadsQuery = { status: 'Todos', page: 1, reloadKey: 0, debounce: false }
 
 export interface UseLeadsQueryResult {
   /** Filtro e página selecionados. */
@@ -36,7 +43,11 @@ export interface UseLeadsQueryResult {
   isLoading: boolean
   /** Erro da consulta selecionada (null se ela não falhou). */
   error: unknown
-  /** Repete a consulta selecionada, com os mesmos filtro e página. */
+  /** Troca o filtro e volta para a página 1 (com debounce). */
+  changeStatus: (status: StatusFilter) => void
+  /** Vai para outra página do filtro atual (sem debounce). */
+  changePage: (page: number) => void
+  /** Repete a consulta selecionada, com os mesmos filtro e página (sem debounce). */
   retry: () => void
 }
 
@@ -52,30 +63,56 @@ export function useLeadsQuery(): UseLeadsQueryResult {
     let ignore = false
     const key = queryKey(query)
 
-    listLeads(query).then(
-      (data) => {
-        if (ignore) return
-        setDisplayed({ status: query.status, page: query.page, data })
-        setSettled({ key, ok: true })
+    // Debounce: só adia o INÍCIO da requisição. Um novo clique no filtro muda
+    // `query`, a limpeza cancela este timer (a requisição nem sai) e um novo
+    // timer começa — a contagem reinicia a cada clique.
+    const timer = setTimeout(
+      () => {
+        listLeads(query).then(
+          (data) => {
+            if (ignore) return
+            setDisplayed({ status: query.status, page: query.page, data })
+            setSettled({ key, ok: true })
+          },
+          (error: unknown) => {
+            if (ignore) return
+            // Na falha, `displayed` NÃO é alterado: os dados anteriores continuam na tela.
+            setSettled({ key, ok: false, error })
+          },
+        )
       },
-      (error: unknown) => {
-        if (ignore) return
-        // Na falha, `displayed` NÃO é alterado: os dados anteriores continuam na tela.
-        setSettled({ key, ok: false, error })
-      },
+      query.debounce ? FILTER_DEBOUNCE_MS : 0,
     )
 
     return () => {
-      ignore = true
+      ignore = true // invalida a consulta anterior IMEDIATAMENTE, no clique
+      clearTimeout(timer)
     }
   }, [query])
 
-  const retry = useCallback(() => {
-    setQuery((current) => ({ ...current, reloadKey: current.reloadKey + 1 }))
+  const changeStatus = useCallback((status: StatusFilter) => {
+    // Filtro e página 1 na MESMA atualização: nunca existe uma consulta com o
+    // status novo e a página antiga.
+    setQuery((current) =>
+      current.status === status
+        ? current
+        : { status, page: 1, reloadKey: current.reloadKey, debounce: true },
+    )
   }, [])
 
-  // Estado derivado da chave — não existe setLoading manual. A consulta
-  // selecionada está carregando enquanto o último resultado aceito não é dela.
+  const changePage = useCallback((page: number) => {
+    setQuery((current) =>
+      current.page === page ? current : { ...current, page, debounce: false },
+    )
+  }, [])
+
+  const retry = useCallback(() => {
+    setQuery((current) => ({ ...current, reloadKey: current.reloadKey + 1, debounce: false }))
+  }, [])
+
+  // Estado derivado da chave da consulta SELECIONADA — não existe setLoading
+  // manual. Como `query` muda no clique (antes do debounce terminar), o
+  // carregando aparece na hora.
   const currentKey = queryKey(query)
   const isLoading = settled?.key !== currentKey
   const error = settled && settled.key === currentKey && !settled.ok ? settled.error : null
@@ -85,6 +122,8 @@ export function useLeadsQuery(): UseLeadsQueryResult {
     displayed,
     isLoading,
     error,
+    changeStatus,
+    changePage,
     retry,
   }
 }

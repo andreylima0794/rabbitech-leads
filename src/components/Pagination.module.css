@@ -1,0 +1,69 @@
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pages {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step,
+.pageButton {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.step:hover:not(:disabled),
+.pageButton:hover:not(:disabled) {
+  border-color: var(--color-brand-slate);
+}
+
+.pageButton[aria-current='page'] {
+  background: var(--color-brand-ink);
+  border-color: var(--color-brand-ink);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.step:disabled,
+.pageButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.gap {
+  align-self: center;
+  padding: 0 var(--space-1);
+  color: var(--color-text-muted);
+}
+
+/* "Página X de Y" só aparece no mobile, no lugar dos números. */
+.compact {
+  display: none;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .pages {
+    display: none;
+  }
+
+  .compact {
+    display: inline;
+  }
+}
