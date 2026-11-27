@@ -537,13 +537,13 @@ invalidadas tenham tido sucesso. Nesse caso:
 | 400 | `error.message` **exatamente como veio** do servidor (por exemplo, e-mail já existente) | não. O usuário corrige e reenvia. | preservados |
 | 500 (ou outro status ≥ 500) | fixa do frontend: "Não foi possível concluir o cadastro agora. Seus dados continuam preenchidos — tente novamente." | sim, reenvia os mesmos dados | preservados |
 | Falha de rede (`fetch` rejeita) | fixa do frontend: "Não foi possível se comunicar com o servidor no momento. Seus dados continuam preenchidos — tente novamente em instantes." | sim | preservados |
+| Outro status 4xx inesperado ou corpo fora do contrato | usa `error.message` se existir; senão, a mensagem genérica | sim | preservados |
 
 As mensagens fixas foram aprovadas em Q9 com estas condições:
 
 - estar em português;
 - **não culpar o usuário** (por isso não sugerem "verifique sua conexão");
 - orientar a tentar novamente.
-| Outro status 4xx inesperado ou corpo fora do contrato | usa `error.message` se existir; senão, a mensagem genérica | sim | preservados |
 
 **Limitação conhecida (vai para o README):**
 
