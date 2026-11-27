@@ -1,0 +1,663 @@
+# Especificação — Tela de cadastro e listagem de leads
+
+> **Status:** versão 3, **aprovada**. As decisões P1–P17 (rodada 1) e Q1–Q9 (rodada 2, ver §12)
+> foram aprovadas pelo responsável. Nada foi implementado ainda.
+> **Data:** 26/11/2026.
+> **Fontes lidas:**
+> - `Teste_Semana2_web.pdf` (desafio);
+> - `README.md` da RabbITech API (cópia do `rabbitech-api/README.md`);
+> - `Manual de Marca - RabbITech.pdf`, usado só para cores e tipografia;
+> - instruções do responsável.
+>
+> Os arquivos `src/` e `data/` da API **não foram abertos**.
+
+---
+
+## 1. Visão geral
+
+Página única de um sistema interno de gestão de clientes. A tela:
+
+- lista leads da API local, com paginação e filtro por status aplicados **no servidor**;
+- permite cadastrar um lead em um painel lateral, com validação dos campos;
+- se comporta bem quando a API demora (300–800 ms) ou falha (cerca de 10% das chamadas a `/leads`).
+
+**Público:** time interno. Não há login, outras telas nem rotas.
+
+**Fora do escopo:**
+
+- edição e exclusão de leads (a API não tem essas rotas);
+- autenticação;
+- indicadores, gráficos e dashboards.
+
+---
+
+## 2. Contrato da API (somente o que o README documenta)
+
+A base é `http://localhost:3001`. A API é executada **externamente** pelo responsável, em outro
+terminal.
+
+| Rota | Uso no frontend | Observações |
+|---|---|---|
+| `GET /leads?page&limit&status` | Listagem | `limit=10` é fixo. `status` aceita `Novo`, `Em contato` ou `Convertido`; quando omitido, lista todos. Status desconhecido devolve 400. |
+| `POST /leads` | Cadastro | Corpo: `nome`, `email`, `telefone` e `origem`. O `status` é omitido e o servidor assume `Novo`. Responde 201 `{ data: Lead }` ou 400 `INVALID_INPUT`. |
+| `GET /health` | Não é usada pela tela | Só para diagnóstico manual. |
+
+**Envelopes:**
+
+- Sucesso: `{ "data": T }`.
+- Erro (400/404/413/500): `{ "error": { "code", "message" } }`.
+- Códigos de erro: `INVALID_INPUT`, `INVALID_JSON`, `PAYLOAD_TOO_LARGE`, `NOT_FOUND` e
+  `INTERNAL_ERROR`.
+
+**Fatos observados pelo responsável em chamadas HTTP:**
+
+- o filtro aceita um status por vez;
+- valor com vírgula devolve 400;
+- quando o parâmetro se repete, só vale o primeiro;
+- sem `status`, a API lista todos;
+- nesta API, um 500 no `POST /leads` acontece **antes** da gravação (ver §8.3).
+
+**Comportamentos da API que a tela precisa respeitar:**
+
+- latência de 300–800 ms e falha 500 em cerca de 10% das chamadas a `/leads`, **incluindo o POST**;
+- leads criados ficam só em memória;
+- a ordenação, do mais recente para o mais antigo, é feita pelo servidor.
+
+### 2.1 Isolamento da API (decisão registrada)
+
+- A API **nunca** é alterada, iniciada, empacotada ou incorporada ao frontend.
+- O frontend não lê `rabbitech-api/src` nem `rabbitech-api/data`. A única referência é o README,
+  copiado para `docs/api/README.md` (P15).
+- A comunicação é **só por HTTP**. A aplicação não usa mock, fixture nem dado local.
+  - O `fetch` é simulado **exclusivamente** nos testes automatizados (§10).
+- A URL base vem de `VITE_API_URL`, com padrão `http://localhost:3001`.
+- **CORS (P6):** será testado com a API no ar, no início da Etapa 1.
+  - Se o navegador for bloqueado, a solução avaliada é o proxy do servidor de desenvolvimento do
+    Vite (`server.proxy`), sem alterar a API. Essa solução será apresentada antes de ser aplicada.
+
+---
+
+## 3. Stack e ambiente
+
+| Item | Versão | Observação |
+|---|---|---|
+| Node | **22.23.5 LTS** (instalado via Homebrew, `/opt/homebrew/bin/node`) | npm 10.9.9. Atende o Vite 8 (`^20.19.0 \|\| >=22.12.0`) e o jsdom 31 (`^22.22.2`). O projeto declara `engines.node` e um `.nvmrc` com `22`. |
+| React / React DOM | 19.3.x | — |
+| Vite | 8.x, via `create-vite` 9.4 com o template `react-ts` | — |
+| TypeScript | a versão fixada pelo template | — |
+| ESLint | a configuração do template, mantida (P10) | — |
+| Estilos | **CSS puro com CSS Modules** (P1, P4), sem biblioteca de UI | — |
+
+**Testes** (P17, somente `devDependencies`, versões de 26/11/2026):
+
+| Pacote | Versão | Para quê |
+|---|---|---|
+| `vitest` | 5.1.x | runner integrado ao Vite. Reaproveita o `vite.config.ts` e o TS sem configuração extra. |
+| `@testing-library/react` | 16.3.x | renderiza componentes e hooks (`renderHook`) do jeito que o usuário interage. Suporta React 19. |
+| `@testing-library/dom` | 10.4.x | peer obrigatória da anterior. |
+| `jsdom` | 31.x | ambiente de DOM para o Vitest. |
+| `@testing-library/user-event` | 14.6.x | simula digitação e cliques realistas (aprovado em Q8) |
+| `@testing-library/jest-dom` | 8.x | asserções como `toBeInTheDocument` e `toHaveValue` (aprovado em Q8) |
+
+O README justifica **cada** dependência de teste individualmente (Q8).
+
+Nenhuma outra biblioteca de runtime (estado, requisições, formulários, rotas, componentes, datas,
+fontes) será adicionada sem aprovação.
+
+---
+
+## 4. Identidade visual (`Manual de Marca - RabbITech.pdf`)
+
+A partir do manual, são usadas **apenas cores e tipografia**. O logotipo e as imagens **não** são
+copiados para o repositório, e o PDF fica no `.gitignore`.
+
+### 4.1 Paleta extraída
+
+| Nome no manual | Hex | Contraste com branco |
+|---|---|---|
+| Azul acinzentado | `#0a0b13` | 19,6:1 |
+| Azul apagado (escuro) | `#404850` | 9,3:1 |
+| Azul apagado (claro) | `#8d99a8` | **2,9:1**: não serve para texto sobre fundo claro |
+| Cinza claro | `#d9d9d9` | `#0a0b13` sobre ele: 13,9:1 |
+
+O manual aplica essas cores sobre fundos escuros, com estética "tech": linhas de circuito e
+recortes chanfrados. É uma paleta **monocromática**, sem cores de sucesso, erro, aviso nem cores
+distintas para os status (ver Q2).
+
+Tom de voz pedido pelo manual: profissional, claro, objetivo e acessível, sem informalidade nem
+excesso de termos técnicos. Os textos da interface seguem esse tom.
+
+### 4.2 Tipografia identificada e licenças
+
+| Fonte do manual | Uso no manual | Licença | Pode ser usada? |
+|---|---|---|---|
+| **Prachason Neue** | "exclusivamente para a escrita do nome e em apresentações" | comercial (vendida pela MyFonts; a única versão gratuita encontrada é demo de uso pessoal) | Não. Também não é necessária, porque a tela não escreve o nome da marca (ver Q4). |
+| **Agrandir** (Pangram Pangram) | títulos, cabeçalhos e subtítulos, em negrito, regular e médio | gratuita **só para uso pessoal**. Uso comercial, web e app exige licença paga. | Não, sem licença. |
+| Texto corrido | não especificado (as legendas do manual parecem usar uma sans geométrica) | — | — |
+
+**Decisão (Q1):**
+
+- Archivo e Inter, em arquivos `.woff2` versionados em `src/assets/fonts/`.
+- O arquivo de licença das fontes (`OFL.txt`) fica na mesma pasta.
+- Não há dependência npm nem requisição externa.
+
+Alternativas livres (licença SIL OFL) consideradas:
+
+- **Títulos:** **Archivo**, uma grotesca com eixo de largura. A variante *SemiExpanded/Expanded*
+  em 500/700 lembra a forma larga e geométrica da Agrandir.
+- **Texto e tabela:** **Inter**, muito legível em interfaces densas e com algarismos tabulares
+  (`font-variant-numeric: tabular-nums`) para telefone e data.
+- **Alternativa mínima:** pilha de fontes do sistema (`system-ui, -apple-system, "Segoe UI",
+  Roboto, sans-serif`). Não precisa de arquivo nem de requisição.
+
+### 4.3 Aplicação das cores (proposta, ver Q2 e Q3)
+
+Proposta de **tema claro na área de dados e faixa escura da marca no cabeçalho**. O motivo: tabelas
+densas são mais legíveis em fundo claro, e o escuro da marca fica no cabeçalho, mantendo a
+identidade.
+
+| Token | Valor | Aplicação |
+|---|---|---|
+| `--color-brand-ink` | `#0a0b13` | cabeçalho da página (fundo), texto principal, botão primário (fundo), foco |
+| `--color-brand-slate` | `#404850` | texto secundário, cabeçalho da tabela, ícones, botão secundário (borda/texto) |
+| `--color-brand-mist` | `#8d99a8` | **somente** detalhes não textuais (bordas de destaque, divisores no cabeçalho escuro) e texto sobre o fundo escuro (6,8:1) |
+| `--color-brand-silver` | `#d9d9d9` | bordas, separadores de linha, trilho da paginação, texto sobre o cabeçalho escuro |
+| `--color-surface` | `#ffffff` | tabela, painel |
+| `--color-page` | `#f4f5f6` (derivado neutro) | fundo da página |
+| `--color-danger` / `-bg` | `#b42318` / `#fdecea` (5,8:1) | **fora do manual (Q2)**: erros de campo e de API |
+| `--color-success` / `-bg` | `#1e6b47` / `#e7f4ee` (5,7:1) | **fora do manual (Q2)**: mensagem de cadastro concluído |
+| `--color-warning` / `-bg` | `#7a4d00` / `#fdf3dc` (6,6:1) | **fora do manual (Q2)**: aviso de dados desatualizados |
+
+As cores de feedback (danger, success, warning) foram **aprovadas em Q2**.
+
+**Badges de status (Q2, aprovado).** Usam só os tons da marca. O **texto do status fica sempre
+visível**: a cor nunca carrega o significado sozinha.
+
+- **Novo:** contorno `#404850`, fundo branco.
+- **Em contato:** fundo `#d9d9d9`, texto `#0a0b13`.
+- **Convertido:** fundo `#404850`, texto branco.
+
+A alternativa com cores semânticas (azul, âmbar, verde), fora do manual, foi descartada.
+
+Elementos gráficos do manual (linhas de circuito e chanfros): **não** serão reproduzidos. No máximo,
+um canto chanfrado sutil via `clip-path` no cabeçalho, sujeito a aprovação. O padrão é não usar.
+
+---
+
+## 5. Interface
+
+### 5.1 Organização da tela
+
+```
+┌───────────────────────────────────────────────────────────────────────┐
+│ ████ Gestão de clientes (faixa #0a0b13, texto #d9d9d9)                 │  cabeçalho da marca
+├───────────────────────────────────────────────────────────────────────┤
+│ Leads                                              [ + Novo lead ]     │  título (Archivo 700)
+│ 42 leads                                                               │  total = `total` da API
+│                                                                        │
+│ Status  [ Todos | Novo | Em contato | Convertido ]   ◌ Carregando…     │  filtro + indicador
+│ ┌ faixa de aviso (só em falha, §7.4) ─────────────────────────────────┐│
+│ ┌──────────────────────────────────────────────────────────────────┐  │
+│ │ Nome │ E-mail │ Telefone │ Origem │ Status │ Criado em          │  │  tabela (fundo branco)
+│ │ … 10 linhas …                                                     │  │
+│ └──────────────────────────────────────────────────────────────────┘  │
+│ Mostrando 1–10 de 42           ‹ Anterior  1 2 3 4 5  Próxima ›        │  paginação
+└───────────────────────────────────────────────────────────────────────┘
+```
+
+**Hierarquia e espaçamento:**
+
+- Escala de 4/8/12/16/24/32/48 px. O conteúdo fica centralizado, com largura máxima de cerca de
+  1200 px e respiro lateral de 24 px (16 px no mobile).
+- O título (Archivo 700, cerca de 28 px) é o elemento dominante. O total vem logo abaixo, em
+  `#404850` e 14–16 px.
+- O botão "Novo lead" é o **único** elemento preenchido em `#0a0b13` na área de conteúdo.
+
+**Filtro:**
+
+- Controle segmentado (`role="radiogroup"` com rádios estilizados, escolha única, navegável por
+  setas).
+- A opção ativa fica preenchida em `#0a0b13` com texto branco. As inativas têm borda `#d9d9d9`.
+
+**Tabela:**
+
+- Fundo branco, borda `#d9d9d9` e raio de 8 px.
+- Cabeçalho em `#f4f5f6` com texto `#404850`, 12–13 px, peso 600.
+- Linhas de cerca de 48 px, com separador `#d9d9d9` e realce suave no hover.
+- Telefone e data com algarismos tabulares. Data no formato `dd/mm/aaaa hh:mm` via
+  `Intl.DateTimeFormat('pt-BR')` no fuso do navegador (P7).
+
+**Paginação:**
+
+- Botões Anterior/Próxima e números de página.
+- A página atual fica preenchida em `#0a0b13` e tem `aria-current="page"`.
+- Anterior e Próxima ficam desabilitadas nos limites.
+- O texto "Mostrando X–Y de Z" usa os valores da API.
+
+### 5.2 Estados visuais da listagem
+
+| Estado | Visual |
+|---|---|
+| Carregando inicial | linhas *skeleton* (barras cinza animadas, ou estáticas com `prefers-reduced-motion`) |
+| Carregando com dados | spinner pequeno + "Carregando…" ao lado do filtro (`aria-live="polite"`). A tabela fica a ~70% de opacidade com `aria-busy="true"`. **As linhas anteriores permanecem.** |
+| Vazio | dentro da tabela, em tom neutro e sem ícone de alerta: "Nenhum lead com status *Convertido*." |
+| Erro sem dados | bloco no lugar da tabela, no tom `danger`, com mensagem e "Tentar de novo" |
+| Erro com dados anteriores | proposta aprovada (P8), descrita na §7.4 |
+
+### 5.3 Painel de cadastro
+
+- Usa `<dialog>` nativo aberto com `showModal()`, que **sobrepõe** a página.
+  - Entra pela direita (`translateX`, cerca de 200 ms, desligado com `prefers-reduced-motion`).
+  - Largura de 440 px no desktop e 100% abaixo de 768 px.
+- `::backdrop` com `rgba(10, 11, 19, .45)` e `backdrop-filter: blur(4px)`. A tabela **não** é
+  empurrada nem redimensionada.
+- Cabeçalho: título "Novo lead" (Archivo 700) e botão X (`aria-label="Fechar"`).
+- Corpo, um campo por linha, cada um com rótulo visível e erro **logo abaixo do campo**:
+  - texto `danger` + ícone;
+  - `aria-invalid` + `aria-describedby`.
+- Campos: Nome, E-mail, Telefone (texto livre, `type="tel"`, sem máscara, P12) e Origem (grupo de
+  rádio com Site, Indicação e Evento, sem nenhum pré-selecionado).
+- Erro do servidor: faixa no topo do formulário, em `role="alert"`.
+- Rodapé fixo: [Cancelar] secundário e [Cadastrar] primário.
+- Durante o envio, o botão mostra um spinner + "Cadastrando…" e fica `disabled`.
+- **Sucesso:** a área do formulário é substituída por uma mensagem em `role="status"`, no tom
+  `success`: "Lead *Fulano* cadastrado com status **Novo**." Ela fica visível por
+  `SUCCESS_MESSAGE_MS` antes de o painel fechar (P13).
+
+### 5.4 Responsividade
+
+- **≥ 1024 px:** layout completo.
+- **768–1023 px:** nenhuma coluna é ocultada. A tabela ganha rolagem horizontal dentro do próprio
+  contêiner e a página nunca rola na horizontal.
+- **< 768 px:**
+  - o painel ocupa 100% da largura;
+  - o título e o botão "Novo lead" se empilham;
+  - o filtro pode rolar na horizontal;
+  - a paginação mostra só Anterior / "Página X de Y" / Próxima.
+
+---
+
+## 6. Arquitetura e estrutura de pastas (definitiva)
+
+```
+/                                   raiz do repositório git (P15)
+├── .gitignore                      node_modules, dist, desafio.zip, Teste_Semana2_web.pdf, "Manual de Marca - RabbITech.pdf"
+├── .nvmrc                          22
+├── README.md                       README do projeto (ver Q5)
+├── docs/
+│   ├── especificacao.md            este documento
+│   ├── uso-de-ia.md                sugestões recusadas/corrigidas e uso de IA
+│   └── api/README.md               cópia fiel do README da RabbITech API
+├── index.html
+├── package.json                    scripts dev/build/lint/test; engines.node
+├── vite.config.ts                  plugin React + bloco `test` do Vitest (jsdom, setup)
+├── tsconfig*.json                  do template
+└── src/
+    ├── main.tsx                    ponto de entrada
+    ├── App.tsx / App.module.css    compõe a página: liga listagem, painel e recarga pós-cadastro
+    ├── config.ts                   API_BASE_URL, PAGE_SIZE=10, FILTER_DEBOUNCE_MS=300, SUCCESS_MESSAGE_MS=1200
+    ├── types/
+    │   └── lead.ts                 Lead, LeadStatus, LeadOrigem, NewLead, StatusFilter, envelopes, LeadsPage
+    ├── services/
+    │   └── leadsApi.ts             listLeads(), createLead(), ApiError, NetworkError
+    ├── hooks/
+    │   ├── useLeadsQuery.ts        consulta, debounce, flag de ignorar, estados, dados exibidos × selecionados
+    │   ├── useLeadsQuery.test.tsx  teste de concorrência (respostas fora de ordem)
+    │   └── useLeadForm.ts          valores, erros, tentativa de envio, isSubmitting, sucesso, "tem dados"
+    ├── utils/
+    │   ├── validation.ts           validateLead(): obrigatórios + regra de e-mail (P1b)
+    │   ├── validation.test.ts
+    │   └── format.ts               formatDateTime() com Intl
+    ├── components/
+    │   ├── LeadsTable.tsx / .module.css     tabela apresentacional (linhas, skeleton, vazio, desatualizada)
+    │   ├── StatusFilter.tsx / .module.css   radiogroup de escolha única (selecionado × exibido)
+    │   ├── Pagination.tsx / .module.css
+    │   ├── ListNotice.tsx / .module.css     faixa de erro/dados desatualizados + "Tentar de novo"
+    │   ├── SidePanel.tsx / .module.css      <dialog> lateral genérico: abrir, fechar, foco, Esc, clique fora
+    │   ├── ConfirmDialog.tsx / .module.css  confirmação Sim/Não de descarte (Q3)
+    │   ├── LeadForm.tsx / .module.css       campos, erros por campo, erro do servidor, mensagem de sucesso
+    │   └── LeadForm.test.tsx                validação na UI, 400, 500, preservação dos campos
+    ├── assets/fonts/               Archivo e Inter em .woff2 + OFL.txt (Q1)
+    ├── styles/
+    │   └── global.css              tokens (:root), reset leve, @font-face, foco visível
+    └── test/
+        └── setup.ts                jest-dom, limpeza de mocks, substituto mínimo de <dialog> só se o jsdom não suportar (Q7)
+```
+
+**Responsabilidades:**
+
+- **services:** o único lugar que conhece URL, `fetch`, `response.ok` e os envelopes.
+- **hooks:** lógica de negócio e estado (listagem e formulário).
+- **utils:** funções puras e testáveis.
+- **components:** apresentação. Recebem *props* e emitem eventos, sem chamar a API diretamente.
+  `SidePanel` e `ConfirmDialog` são genéricos e reutilizáveis.
+- **CSS Modules:** o arquivo de estilo fica ao lado do componente. Os componentes ficam lado a lado
+  em `components/`, sem uma pasta por componente, o que é proporcional a ~7 componentes.
+
+**Tipos principais:**
+
+```ts
+type LeadStatus = 'Novo' | 'Em contato' | 'Convertido';
+type LeadOrigem = 'Site' | 'Indicação' | 'Evento';
+interface Lead { id: string; nome: string; email: string; telefone: string;
+                 origem: LeadOrigem; status: LeadStatus; criadoEm: string }
+type NewLead = Pick<Lead, 'nome' | 'email' | 'telefone' | 'origem'>;
+type StatusFilter = LeadStatus | 'Todos';            // 'Todos' => omite `status`
+interface ApiSuccess<T> { data: T }
+type ApiErrorCode = 'INVALID_INPUT' | 'INVALID_JSON' | 'PAYLOAD_TOO_LARGE' | 'NOT_FOUND' | 'INTERNAL_ERROR';
+interface ApiErrorBody { error: { code: ApiErrorCode; message: string } }
+interface LeadsPage { items: Lead[]; page: number; limit: number; total: number; totalPages: number }
+```
+
+---
+
+## 7. Listagem: regras de comportamento
+
+### 7.1 Parâmetros da consulta
+
+Estado único: `{ status: StatusFilter, page: number, reloadKey: number, debounce: boolean }`.
+
+| Ação | Novo estado | Debounce |
+|---|---|---|
+| Trocar o filtro | `status = novo`, `page = 1`, `debounce = true` | sim, `FILTER_DEBOUNCE_MS` (300 ms, ajustável de 300 a 400) |
+| Trocar a página | `page = n`, `debounce = false` | não |
+| "Tentar de novo" | `reloadKey + 1`, mesmos `status` e `page` | não |
+| Cadastro concluído (após fechar o painel) | `page = 1`, `reloadKey + 1`, **filtro mantido** (P5) | não |
+
+- `'Todos'` gera `GET /leads?page=N&limit=10`, sem `status`.
+- Nunca há filtragem ou contagem local. O total exibido é o `total` da resposta aceita.
+
+### 7.2 Concorrência: flag de ignorar com invalidação imediata
+
+Restrições obrigatórias: a flag de ignorar fica na *cleanup* do `useEffect`; **sem
+`AbortController`**; **sem biblioteca**.
+
+Um único `useEffect` depende do objeto de consulta:
+
+```
+effect(consulta):
+  let ignore = false
+  const timer = setTimeout(executar, consulta.debounce ? FILTER_DEBOUNCE_MS : 0)
+  async executar():
+    try   { const pagina = await listLeads(consulta); if (!ignore) aceitarSucesso(chave, consulta, pagina) }
+    catch (e)                                       { if (!ignore) aceitarErro(chave, consulta, e) }
+  cleanup: ignore = true; clearTimeout(timer)
+```
+
+- **A invalidação é imediata.** O clique altera a consulta no mesmo instante, e isso executa a
+  *cleanup* do efeito anterior, que marca `ignore = true`. Nenhuma resposta iniciada antes pode
+  gravar estado durante a janela de debounce.
+- **O debounce só decide quando a requisição sai** (o atraso do `setTimeout`). Cada clique dentro
+  da janela cancela o timer anterior (a requisição nem sai) e reinicia a contagem. Assim, sai uma
+  única requisição após a última alteração.
+- A paginação e o "Tentar de novo" usam atraso 0, ou seja, disparam imediatamente.
+- **O carregando é derivado:** `isLoading = ultimoAceito.chave !== chaveAtual`, com
+  `chave = status|page|reloadKey`.
+  - O indicador aparece no mesmo render do clique, antes do debounce terminar.
+  - Só a resposta da consulta atual o desliga.
+  - Respostas invalidadas não gravam **nenhum** estado: dados, erro, loading, nada.
+- **Trade-off:** a requisição descartada continua na rede até terminar. Só o resultado dela é
+  ignorado. O `AbortController` foi excluído por decisão, em favor de um mecanismo local e simples.
+  Em desenvolvimento, o `StrictMode` gera uma requisição extra descartada pelo mesmo mecanismo.
+
+### 7.3 Estados
+
+| Estado | Condição |
+|---|---|
+| Carregando inicial | nenhum resultado aceito ainda |
+| Normal | último aceito = sucesso da consulta atual, com itens |
+| Carregando | consulta atual sem resultado aceito. Os dados anteriores são mantidos. |
+| Vazio | sucesso da consulta atual com `items = []` (nunca por falha) |
+| Erro com dados | consulta atual falhou e existem dados de uma consulta anterior |
+| Erro sem dados | falha sem nenhum dado aceito até então |
+
+### 7.4 Falha com dados antigos (P8 aprovada)
+
+O hook mantém separados:
+
+- **`exibidos`**: dados + filtro + página do último sucesso aceito;
+- **`selecionados`**: filtro + página atuais.
+
+Se a última consulta falhar, os dados exibidos permanecem, mesmo que consultas intermediárias
+invalidadas tenham tido sucesso. Nesse caso:
+
+1. **Faixa de aviso** (`warning`, `role="alert"`):
+   > **Não foi possível carregar os leads com status "Convertido".** Os dados abaixo são de
+   > **Todos — página 2** e podem estar desatualizados. **[Tentar de novo]**
+2. **Tabela marcada como desatualizada:** opacidade de cerca de 60%, borda lateral `warning` e
+   `<caption>` com "Exibindo: Todos — página 2".
+3. **Filtro com dois estados:**
+   - a opção selecionada fica com contorno tracejado e o ícone ⚠;
+   - a opção exibida ganha a marcação "exibindo".
+4. O total e o texto "Mostrando X–Y de Z" passam a citar o filtro exibido: "42 leads (Todos)".
+5. Se o selecionado for igual ao exibido, a faixa mostra apenas "Falha ao atualizar. [Tentar de
+   novo]".
+6. "Tentar de novo" repete a consulta **selecionada**.
+
+---
+
+## 8. Cadastro: regras de comportamento
+
+### 8.1 Validação (P1b, P11, P12)
+
+`validateLead(values): Partial<Record<keyof NewLead, string>>` é uma função pura em
+`utils/validation.ts`.
+
+- **Todos os campos são obrigatórios.** O valor passa por `trim()`, então só espaços contam como
+  vazio. As mensagens aparecem **no próprio campo**.
+- **Regra do e-mail** (permissiva):
+  - sem nenhum espaço;
+  - exatamente um `@`;
+  - texto antes do `@`;
+  - domínio, depois do `@`, contendo ao menos um ponto.
+
+  A implementação é feita com checagens explícitas, sem regex opaca. A API é a validação
+  definitiva.
+- **Telefone:** só obrigatório, sem máscara nem formatação.
+- **Origem:** obrigatória, entre `Site`, `Indicação` e `Evento`.
+- **Momento:**
+  - a validação roda no primeiro envio;
+  - a partir daí, passa a rodar em tempo real a cada alteração;
+  - o foco vai para o primeiro campo inválido quando o envio é barrado.
+- Os valores são enviados já com `trim()`.
+
+### 8.2 Envio e sucesso (P13)
+
+- **Durante o envio:**
+  - o botão "Cadastrar" fica `disabled` com spinner;
+  - a guarda `isSubmitting` impede envios duplicados, inclusive por Enter repetido;
+  - o painel **não fecha** por X, Cancelar, Esc ou clique fora.
+- **No 201:**
+  1. Mostra a mensagem de sucesso **dentro do painel**: "Lead *Nome* cadastrado com status Novo."
+  2. Mantém essa mensagem por `SUCCESS_MESSAGE_MS` (1200 ms, constante nomeada, dentro de 1–1,5 s).
+     Durante esse intervalo o painel também não fecha (Q3b).
+  3. Depois fecha o painel, limpa o formulário e devolve o foco ao botão "Novo lead".
+  4. Recarrega a listagem na página 1, **mantendo o filtro** (P5). O filtro nunca muda para "Novo"
+     automaticamente.
+
+### 8.3 Erros (P16)
+
+| Situação | Mensagem | "Tentar de novo" | Campos |
+|---|---|---|---|
+| 400 | `error.message` **exatamente como veio** do servidor (por exemplo, e-mail já existente) | não. O usuário corrige e reenvia. | preservados |
+| 500 (ou outro status ≥ 500) | fixa do frontend: "Não foi possível concluir o cadastro agora. Seus dados continuam preenchidos — tente novamente." | sim, reenvia os mesmos dados | preservados |
+| Falha de rede (`fetch` rejeita) | fixa do frontend: "Não foi possível se comunicar com o servidor no momento. Seus dados continuam preenchidos — tente novamente em instantes." | sim | preservados |
+
+As mensagens fixas foram aprovadas em Q9 com estas condições:
+
+- estar em português;
+- **não culpar o usuário** (por isso não sugerem "verifique sua conexão");
+- orientar a tentar novamente.
+| Outro status 4xx inesperado ou corpo fora do contrato | usa `error.message` se existir; senão, a mensagem genérica | sim | preservados |
+
+**Limitação conhecida (vai para o README):**
+
+- Repetir um cadastro após um 500 pode, **em tese**, gerar duplicidade se um servidor gravar os
+  dados antes de responder com erro.
+- **Nesta API específica**, o responsável verificou por chamadas HTTP que a falha acontece antes da
+  gravação.
+- Essa observação **não** é generalizada para outros servidores.
+
+### 8.4 Fechamento do painel (P2, P14)
+
+- **Formas de fechar:** botão X, Cancelar, tecla Esc e **clique fora** (no `::backdrop`).
+- **"Tem dados digitados"** (Q3c): algum campo de texto não está vazio após o `trim()`, ou uma
+  origem foi selecionada.
+- **Com dados digitados:** qualquer tentativa de fechar abre a confirmação "Descartar as
+  informações digitadas?" [Não] [Sim].
+  - "Sim" limpa e fecha.
+  - "Não" ou Esc volta ao painel com os dados intactos.
+- **Sem dados digitados:** fecha direto e limpa.
+- **Durante o envio e durante a mensagem de sucesso:** nenhuma tentativa de fechar tem efeito.
+- **Detalhe técnico do Esc:**
+  - O Esc é tratado no `keydown` do `<dialog>`, com `preventDefault()`, e passa pela mesma função
+    `requestClose()`.
+  - Isso evita uma armadilha do Chrome: o evento `cancel` do `<dialog>` deixa de ser cancelável
+    quando o Esc é pressionado repetidamente sem outra interação, e o diálogo fecharia sem
+    confirmação.
+- **Detalhe técnico do clique fora:**
+  - Detectado quando o alvo do clique é o próprio `<dialog>` (a área do backdrop) e não o conteúdo.
+  - O conteúdo ocupa um contêiner interno com `padding: 0` no `<dialog>`.
+
+### 8.5 Acessibilidade do painel
+
+- `role="dialog"`, `aria-modal="true"` e `aria-labelledby` apontando para o título.
+  - Mesmo sendo implícitos no `<dialog>` modal, ficam declarados como pedido.
+- **Foco:**
+  - ao abrir, vai para o campo Nome;
+  - o Tab é cíclico dentro do painel (o tratamento do primeiro e do último focável complementa o
+    `showModal()`, para o foco não sair para a barra do navegador);
+  - ao fechar, volta ao botão "Novo lead".
+- **Fundo inerte:** feito nativamente pelo `showModal()`. Não há clique nem foco nos elementos da
+  página.
+- **Confirmação de descarte:**
+  - usa um segundo `<dialog>` modal, com `role="alertdialog"`, por cima do painel;
+  - o foco inicial vai para **"Não"**, a opção segura;
+  - Esc equivale a "Não";
+  - ao fechar, o foco volta ao elemento do painel que estava ativo.
+- O foco é sempre visível (`:focus-visible` com contorno `#0a0b13` de 2 px e deslocamento).
+- A animação respeita `prefers-reduced-motion`.
+
+---
+
+## 9. Camada de serviço
+
+- **Sempre** verificar `response.ok`, porque o `fetch` só rejeita em falha de rede.
+- Erro HTTP com corpo `{ error: { code, message } }` vira `ApiError(status, code, message)`.
+- Corpo de erro ausente ou fora do contrato vira `ApiError(status, 'INTERNAL_ERROR', mensagem
+  genérica)`.
+- Rejeição do `fetch` (rede, CORS, API desligada) vira `NetworkError`.
+- O JSON é lido como `unknown` e estreitado com *type guards* mínimos (`data` existe, `items` é um
+  array). **Sem `any`.**
+
+---
+
+## 10. Testes
+
+### 10.1 Automatizados (P17), Vitest + Testing Library + jsdom
+
+**Por que essas ferramentas:**
+
+- O Vitest roda sobre o próprio Vite, com o mesmo `vite.config.ts`, TS e CSS Modules, sem Babel nem
+  configuração duplicada.
+- A Testing Library testa pelo que o usuário vê e faz (rótulos, papéis, textos), e não por detalhes
+  internos.
+
+O `fetch` é simulado **apenas** nos testes (`vi.stubGlobal('fetch', …)`). A aplicação nunca usa
+mock.
+
+**Cenários mínimos:**
+
+1. **Concorrência** (`useLeadsQuery.test.tsx`). São **dois testes distintos**, todos com **timers
+   falsos** (`vi.useFakeTimers()`) e sem depender de tempo real.
+   - **(a) Respostas fora de ordem.**
+     - Disparar duas consultas em sequência.
+     - O `fetch` simulado responde com um atraso por chamada, feito com `setTimeout` sob timers
+       falsos: a **primeira** (mais antiga) com atraso maior, a **segunda** com atraso menor.
+     - Avançar os timers para que a segunda responda e, **depois**, a primeira.
+     - Comprovar que a tela mostra só o resultado da segunda, mesmo após a chegada da primeira.
+     - **Prova de proteção:** remover temporariamente a flag de ignorar, mostrar o teste falhando
+       (saída do Vitest), restaurar a flag e mostrar o teste passando de novo. Essa demonstração é
+       apresentada na Etapa 6 e **não** é commitada com a flag removida.
+   - **(b) Debounce.** Vários cliques rápidos no filtro dentro da janela de `FILTER_DEBOUNCE_MS`
+     geram **uma única** chamada ao `fetch`, com o último filtro.
+   - Cenários complementares, se couberem sem inflar a etapa:
+     - uma resposta antiga chegando durante a janela de debounce não altera dados, erro nem
+       loading;
+     - uma falha na última consulta mantém os dados exibidos.
+2. **Validação** (`validation.test.ts` + `LeadForm.test.tsx`):
+   - campos vazios ou só com espaços;
+   - e-mails inválidos (sem `@`, dois `@`, sem texto antes, domínio sem ponto, com espaço) e
+     válidos;
+   - erro exibido no próprio campo;
+   - validação em tempo real só depois do primeiro envio.
+3. **Cadastro** (`LeadForm.test.tsx`):
+   - 400 mostra a `message` original;
+   - 500 mostra a mensagem genérica + "Tentar de novo";
+   - os campos continuam preenchidos após as falhas;
+   - o botão fica desabilitado durante o envio (sem duplicidade).
+
+**`<dialog>` nos testes (Q7):**
+
+- Antes de escrever os testes, verificar se o jsdom suporta `showModal()`/`close()`.
+- Os testes de validação e de cadastro renderizam o `LeadForm` **diretamente, sem o `<dialog>`**.
+  Assim, o eventual substituto de teste fica mínimo.
+- O comportamento real do `<dialog>` (foco, inerte, Esc, clique fora, confirmação) é validado no
+  roteiro manual.
+
+Comando: `npm test` (modo único) e `npm run test:watch`.
+
+### 10.2 Roteiro manual (vai para o README)
+
+Com a API no ar em outro terminal:
+
+1. Filtro, paginação e total.
+2. Cliques rápidos no filtro: conferir na aba Network que sai uma requisição só.
+3. Para forçar respostas fora de ordem, subir a API com `MIN_DELAY=300 MAX_DELAY=3000` e trocar de
+   página rapidamente.
+4. Para forçar falhas, usar `FAIL_RATE=1`, e conferir a faixa de dados antigos e o "Tentar de novo".
+5. Validação, 400 de e-mail repetido, preservação dos campos e confirmação de descarte.
+6. Navegação só por teclado.
+
+Todas essas variáveis estão documentadas no README da API.
+
+---
+
+## 11. Etapas e commits
+
+Cada etapa termina com: resumo, arquivos criados ou alterados, decisões relevantes, como validar,
+commit e **pausa para aprovação**.
+
+| # | Etapa | Conteúdo | Commit previsto |
+|---|---|---|---|
+| 0 | Especificação | `git init`, `.gitignore`, `docs/especificacao.md`, `docs/uso-de-ia.md`, `docs/api/README.md` (cópia). Antes do commit, conferir `git config user.name`/`user.email`. | `docs: add project specification and API reference` |
+| 1 | Projeto base | `create-vite` react-ts, limpeza do boilerplate, `.nvmrc`/`engines`, `config.ts`, `global.css` com tokens e fontes, cabeçalho; **teste de CORS** com a API no ar | `chore: initialize React and Vite project with brand tokens` |
+| 2 | Tipos e serviço | `types/lead.ts`, `services/leadsApi.ts` (`response.ok`, `ApiError`, `NetworkError`) | `feat: define lead types and API service` |
+| 3 | Listagem | `useLeadsQuery` com flag de ignorar, `LeadsTable`, total, estados inicial, normal, vazio e erro sem dados, `format.ts` | `feat: implement lead listing` |
+| 4 | Filtro e paginação | `StatusFilter`, `Pagination`, debounce com invalidação imediata, carregando sem piscar | `feat: add server-side pagination and status filter` |
+| 5 | Falha com dados antigos | `ListNotice`, "Tentar de novo", exibidos × selecionados | `feat: handle listing failures with retry and stale-data notice` |
+| 6 | Testes de concorrência | configuração do Vitest, Testing Library e jsdom, `test/setup.ts`, teste **(a)** fora de ordem e teste **(b)** debounce (§10.1). Inclui a demonstração de que (a) falha sem a flag de ignorar e passa com ela. Execução com `npm test`. | `test: cover out-of-order responses and filter debounce` |
+| 7 | Painel lateral | `SidePanel`, `ConfirmDialog`, foco, Esc, clique fora, inerte, desfoque | `feat: add accessible side panel with discard confirmation` |
+| 8 | Formulário de cadastro | `validation.ts`, `useLeadForm`, `LeadForm`, POST, erros 400/500/rede, sucesso no painel, recarga | `feat: implement lead registration form` |
+| 9 | Testes do cadastro | `validation.test.ts` e `LeadForm.test.tsx`; execução com `npm test` | `test: cover form validation and registration errors` |
+| 10 | Documentação | README completo (execução, decisões, concorrência, erros, testes, roteiro manual, limitações, "Uso de IA") | `docs: add project documentation` |
+| 11 | Revisão final | critérios de aceite, `tsc --noEmit`, `npm run lint`, `npm test`, roteiro manual e histórico de commits | `chore: final review adjustments` (só se houver ajustes) |
+
+Correções descobertas no meio do caminho ganham commits `fix:` próprios.
+
+---
+
+## 12. Decisões da rodada 2 (aprovadas)
+
+| # | Decisão |
+|---|---|
+| Q1 | Archivo + Inter em `.woff2` no repositório (`src/assets/fonts/`), junto com o arquivo de licença `OFL.txt`. |
+| Q2 | Cores de feedback aprovadas. Etiquetas de status nos tons da marca, com o texto sempre visível (a cor não carrega o significado sozinha). |
+| Q3 | Confirmação de descarte em um segundo `<dialog>`, com foco inicial em "Não" e Esc = "Não". Fechamento bloqueado durante a mensagem de sucesso. Definição de "tem dados digitados" conforme a §8.4. |
+| Q4 | Cabeçalho "Gestão de clientes", sem o nome da marca. |
+| Q5 | README da API copiado para `docs/api/README.md`. O `README.md` da raiz não é versionado até ser substituído pelo README do projeto. O zip do desafio permanece intacto e fora do versionamento. |
+| Q6 | `Teste_Semana2_web.pdf` no `.gitignore`. |
+| Q7 | Primeiro, verificar o suporte do jsdom a `<dialog>`. Os testes de validação e cadastro rodam no formulário sem o `<dialog>`, o substituto de teste fica mínimo e o comportamento real fica no roteiro manual. |
+| Q8 | `@testing-library/user-event` e `@testing-library/jest-dom` aprovados. Cada dependência de teste é justificada no README. |
+| Q9 | Textos fixos da §8.3 aprovados: em português, sem culpar o usuário e orientando a tentar novamente. |
+| Etapa 6 | Dois testes distintos: (a) respostas fora de ordem com timers falsos, com a demonstração de falha sem a flag de ignorar; (b) debounce com uma única chamada. |

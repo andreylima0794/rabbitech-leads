@@ -1,0 +1,21 @@
+# Dependências e build
+node_modules/
+dist/
+*.local
+
+# Material do processo seletivo e da marca (não versionar)
+desafio.zip
+Teste_Semana2_web.pdf
+Manual de Marca - RabbITech.pdf
+
+# Sistema operacional / editores
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Logs e variáveis de ambiente
+*.log
+.env
+.env.*
+!.env.example
