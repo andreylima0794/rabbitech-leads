@@ -712,3 +712,47 @@ Correções descobertas no meio do caminho ganham commits `fix:` próprios.
 | Q8 | `@testing-library/user-event` e `@testing-library/jest-dom` aprovados. Cada dependência de teste é justificada no README. |
 | Q9 | Textos fixos da §8.3 aprovados: em português, sem culpar o usuário e orientando a tentar novamente. |
 | Etapa 6 | Dois testes distintos: (a) respostas fora de ordem com timers falsos, com a demonstração de falha sem a flag de ignorar; (b) debounce com uma única chamada. |
+
+---
+
+## 13. Pendências antes da entrega
+
+> Registradas a pedido do responsável em 27/11/2026, ao fim da Etapa 5.
+> **Nenhuma destas pendências foi implementada ainda.** Elas devem ser resolvidas antes da entrega
+> (no mais tardar, na Etapa 11, a revisão final).
+
+### 13.1 Corrigir `docs/uso-de-ia.md`
+
+- [ ] **P16:** remover a afirmação de que o responsável verificou por HTTP que o 500 do POST
+  acontece antes da gravação. A mesma afirmação aparece nesta especificação e também precisa ser
+  revista:
+  - §2, lista "Fatos observados pelo responsável" (linha "nesta API, um 500 no `POST /leads`
+    acontece antes da gravação");
+  - §8.3, "Limitação conhecida".
+- [ ] **Ferramentas:** incluir as outras ferramentas e apoios usados no trabalho (o chat e o
+  GPT/amigo), não só o Claude Code.
+- [ ] **Motivos inferidos:** confirmar com o responsável, ou corrigir, os motivos marcados como
+  "inferido pela IA, aguardando confirmação" (P2, P13, P16, P17 e o plano da Etapa 6).
+- [ ] **Modelo:** conferir o nome e a versão do modelo citados no topo do arquivo.
+- [ ] **Q9:** conferir o motivo registrado na entrada da Q9.
+
+### 13.2 Teste manual com a API no modo padrão
+
+Feito pelo responsável, no navegador, com a API rodando via `node src/server.js` (sem
+`start:estavel` nem variáveis de ambiente):
+
+- [ ] Clicar rapidamente entre os filtros: a tabela termina no último filtro escolhido.
+- [ ] Provocar uma falha real (repetindo trocas até aparecer um 500): conferir a faixa de aviso, a
+  identificação dos dados exibidos e o "Tentar de novo".
+
+### 13.3 Redesenho do Figma
+
+- [ ] Conferir se o redesenho do Figma foi aplicado **somente** nos arquivos `.module.css`, sem
+  alterar a lógica dos componentes (`.tsx`) nem os hooks.
+
+### 13.4 Foco após recuperação da listagem
+
+- [ ] Quando um "Tentar de novo" dá certo, a faixa de aviso sai da tela junto com o botão que
+  tinha o foco, e o foco do teclado fica sem destino definido (volta ao `body`).
+  - Decidir para onde levar o foco nesse caso: por exemplo, a tabela ou o título "Leads".
+  - Observado na Etapa 5. Não é requisito daquela etapa; tratar na revisão final, se aprovado.
