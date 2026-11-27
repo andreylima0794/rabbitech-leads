@@ -577,6 +577,17 @@ As mensagens fixas foram aprovadas em Q9 com estas condições:
 - Rejeição do `fetch` (rede, CORS, API desligada) vira `NetworkError`.
 - O JSON é lido como `unknown` e estreitado com *type guards* mínimos (`data` existe, `items` é um
   array). **Sem `any`.**
+- **Implementado na Etapa 2** (`src/services/leadsApi.ts`):
+  - `ApiError` expõe `status`, `code` e `serverMessage`. `serverMessage` é a mensagem original, ou
+    `null` se o corpo veio fora do contrato.
+  - `describeCreateLeadError()` aplica a tabela da §8.3. Com 5xx, a mensagem fixa do frontend é
+    usada **mesmo quando o servidor manda uma mensagem**.
+  - Verificado contra a API real, sem gravar nada:
+    - listagem 200 (`total` 42; `Novo` = 18);
+    - 400 de status inválido;
+    - 400 de e-mail inválido no POST;
+    - 500 proposital;
+    - `NetworkError` com uma porta sem servidor.
 
 ---
 
