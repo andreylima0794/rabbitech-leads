@@ -70,9 +70,12 @@ npm run build             # tsc -b + build do Vite
   lead, se o servidor gravar antes de falhar. **Nesta API**, o responsável verificou que não: fez
   vários `POST` até ocorrer um 500 e conferiu na lista e no total de leads que o lead não foi
   criado. Isso não vale para outros servidores.
-- **Tab passa pela barra de endereço (Safari):** a especificação previa o Tab circulando só dentro
-  do painel. No teste à mão no Safari, o foco também passa pela barra de endereço do navegador,
-  mas nunca vai para a página atrás. Registrado como diferença; o código não foi alterado.
+- **Teclado no Safari:** a especificação previa o Tab circulando só dentro do painel. No Safari, o
+  Tab normal só passa por campos de texto e pela barra de endereço (padrão do Safari, que pula
+  botões); é preciso Option+Tab para chegar aos botões. Registrado como diferença; o código não
+  foi alterado.
+- **Foco não volta ao botão quando o painel é aberto com o mouse (Safari):** defeito encontrado no
+  teste à mão, ainda não corrigido (ver "Pendente").
 - **Foco depois de um "Tentar de novo" da listagem que dá certo:** a faixa sai da tela junto com o
   botão que tinha o foco, e o foco do teclado volta ao `body`. Não foi tratado.
 - **Lista antiga na tela:** quando a consulta falha, a tabela continua mostrando os dados da última
@@ -149,14 +152,18 @@ Testado à mão pelo responsável, com a API no modo padrão (detalhes na §13 d
     Esc de novo abre o aviso outra vez; o painel nunca fecha sem concordância; Esc dentro do aviso
     equivale a "Não";
   - clicar fora com dados digitados mostra a confirmação de descarte;
-  - Tab (Safari): o foco passa pelos campos do formulário e também pela barra de endereço do
-    navegador, mas nunca vai para a página atrás (diferença em relação à especificação; ver
-    "Limitações conhecidas");
-  - rolagem: a página atrás nunca anda; só o formulário rola.
+  - rolagem: a página atrás nunca anda; só o formulário rola;
+  - teclado (Safari): o Tab normal só passa por campos de texto e pela barra de endereço (o Safari
+    pula botões por padrão); com Option+Tab, o foco chega ao "+ Novo lead", e o Enter abre o painel
+    (diferença em relação à especificação; ver "Limitações conhecidas");
+  - foco ao fechar: com o painel aberto pelo teclado, o foco volta ao botão mesmo fechando com o
+    mouse (várias vezes; o Enter reabre o painel).
 
 **Pendente:**
 
-- [ ] foco devolvido ao botão "+ Novo lead" ao fechar o painel;
+- [ ] **defeito:** aberto com o clique do mouse no Safari, o painel não devolve o foco ao botão ao
+  fechar (com o teclado, funciona);
+- [ ] Option+Tab dentro do painel: conferir se o foco fica dentro dele;
 - [ ] foco do teclado depois do "Tentar de novo" da listagem (limitação conhecida, ver acima);
 - [ ] redesenho visual: botões de navegação que esticam e filtro que muda de largura com a marca
   "exibindo" ou o ⚠.

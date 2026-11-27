@@ -591,9 +591,10 @@ As mensagens fixas foram aprovadas em Q9 com estas condições:
   - ao abrir, vai para o campo Nome;
   - o Tab é cíclico dentro do painel (o tratamento do primeiro e do último focável complementa o
     `showModal()`, para o foco não sair para a barra do navegador);
-  - **diferença observada (teste à mão do responsável, Safari):** o foco passa pelos campos e
-    também pela barra de endereço do navegador, mas nunca vai para a página atrás. Registrada como
-    diferença documentada, sem mudança de código (§13.4);
+  - **diferença observada (teste à mão do responsável, Safari):** o Tab normal só passa por campos
+    de texto e pela barra de endereço, porque o Safari pula botões por padrão; para chegar aos
+    botões é preciso Option+Tab. Registrada como diferença documentada, sem mudança de código
+    (§13.4);
   - ao fechar, volta ao botão "+ Novo lead".
 - **Fundo inerte:** feito nativamente pelo `showModal()`. Não há clique nem foco nos elementos da
   página.
@@ -802,10 +803,14 @@ Feito pelo responsável, no navegador, com a API rodando via `node src/server.js
   aberto; Esc de novo abre o aviso outra vez; o painel nunca fecha sem o responsável concordar;
   Esc dentro do aviso equivale a "Não".
 - [x] Rolagem: a página atrás nunca anda; só o formulário rola.
-- [x] **Tab — diferença documentada (Safari):** o foco passa pelos campos do formulário e também
-  pela barra de endereço do navegador; nunca vai para a página atrás. A §8.5 previa o Tab só
-  dentro do painel. Decisão do responsável: registrar a diferença, sem mudar código.
-- [ ] **Pendente:** foco devolvido ao botão "+ Novo lead" ao fechar o painel.
+- [x] **Teclado — diferença documentada (Safari):** o Tab normal só passa por campos de texto e
+  pela barra de endereço (padrão do Safari, que pula botões). Com Option+Tab, o foco chegou ao
+  botão "+ Novo lead", e o Enter abriu o painel. A §8.5 previa o Tab cíclico só dentro do painel.
+  Decisão do responsável: registrar a diferença, sem mudar código.
+- [x] Foco ao fechar, com o painel **aberto pelo teclado**: o foco volta ao botão mesmo fechando
+  com o mouse (testado várias vezes; o Enter reabre o painel).
+- [ ] **Pendente:** Option+Tab dentro do painel: conferir se o foco fica dentro dele.
+- [ ] **Pendente — defeito (§13.9):** aberto com o clique do mouse, o foco não volta ao botão.
 - [ ] **Não informado:** foco inicial em "Não" no aviso de descarte; clique fora sem dados (fecha
   direto); arrastar uma seleção de dentro para fora (não fecha).
 
@@ -843,6 +848,12 @@ Feito pelo responsável, no navegador, com a API rodando via `node src/server.js
 - [x] E-mail repetido: a mensagem do servidor ("Já existe um lead cadastrado com este e-mail.")
   apareceu na tela, sem "Tentar de novo", e os campos continuaram preenchidos.
 - [x] Telefone repetido é aceito pela API.
+
+### 13.9 Defeito: foco não volta ao botão quando o painel é aberto com o mouse
+
+- [ ] **Pendente.** Encontrado no teste à mão do responsável: "abri o painel com o clique do mouse
+  em '+ Novo lead', fechei com o X e apertei Enter: nada aconteceu, o foco não voltou ao botão. Só
+  ocorre quando o painel é aberto com o clique do mouse no Safari; aberto pelo teclado, funciona."
 
 ---
 
