@@ -789,6 +789,11 @@ Feito pelo responsável, no navegador, com a API rodando via `node src/server.js
 
 - [ ] Conferir se o redesenho do Figma foi aplicado **somente** nos arquivos `.module.css`, sem
   alterar a lógica dos componentes (`.tsx`) nem os hooks.
+- [ ] **Anotação do responsável (revisão final):** "Manter o feedback 'selecionado × exibido' ao
+  trocar de filtro (marca 'exibindo' no filtro antigo e texto 'Carregando <filtro> — página 1…'):
+  mostra ao usuário que ele ainda vê dados antigos. Ajustes de CSS: a marca 'exibindo' empurra os
+  botões vizinhos (reservar espaço ou usar um pontinho); a legenda 'Exibindo: …' na tabela repete
+  o que a marca e o total já dizem e pode sair."
 
 ### 13.4 Teste manual do painel lateral (Etapa 7)
 
