@@ -466,6 +466,13 @@ invalidadas tenham tido sucesso. Nesse caso:
 5. Se o selecionado for igual ao exibido, a faixa mostra apenas "Falha ao atualizar. [Tentar de
    novo]".
 6. "Tentar de novo" repete a consulta **selecionada**.
+7. **Implementado na Etapa 5:**
+   - Durante a nova tentativa, a faixa continua na tela e o botão vira "Tentando…" com
+     `aria-disabled="true"` (e não `disabled`). Assim, o foco do teclado não se perde.
+   - Se a nova tentativa dá certo, a faixa, a legenda "Exibindo…", a marca "exibindo" e o ⚠
+     somem juntos. Se falha, a faixa volta ao estado normal.
+   - A faixa usa `role="alert"`.
+   - Testado com falha real (500 proposital) da API no modo padrão.
 
 ---
 

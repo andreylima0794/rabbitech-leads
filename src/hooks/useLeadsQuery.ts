@@ -24,8 +24,11 @@ export interface DisplayedLeads {
   data: LeadsPage
 }
 
-/** Resultado (sucesso ou erro) da última consulta aceita — guardado com a chave dela. */
-type SettledQuery = { key: string; ok: true } | { key: string; ok: false; error: unknown }
+/** Resultado (sucesso ou erro) da última consulta aceita — guardado com a chave e os parâmetros dela. */
+type SettledQuery = { key: string; status: StatusFilter; page: number } & (
+  | { ok: true }
+  | { ok: false; error: unknown }
+)
 
 /** Identifica uma consulta: mesmo filtro + mesma página + mesma tentativa. */
 function queryKey({ status, page, reloadKey }: LeadsQuery): string {
@@ -43,6 +46,8 @@ export interface UseLeadsQueryResult {
   isLoading: boolean
   /** Erro da consulta selecionada (null se ela não falhou). */
   error: unknown
+  /** Um "Tentar de novo" da consulta que falhou está em andamento. */
+  isRetrying: boolean
   /** Troca o filtro e volta para a página 1 (com debounce). */
   changeStatus: (status: StatusFilter) => void
   /** Vai para outra página do filtro atual (sem debounce). */
@@ -72,12 +77,12 @@ export function useLeadsQuery(): UseLeadsQueryResult {
           (data) => {
             if (ignore) return
             setDisplayed({ status: query.status, page: query.page, data })
-            setSettled({ key, ok: true })
+            setSettled({ key, status: query.status, page: query.page, ok: true })
           },
           (error: unknown) => {
             if (ignore) return
             // Na falha, `displayed` NÃO é alterado: os dados anteriores continuam na tela.
-            setSettled({ key, ok: false, error })
+            setSettled({ key, status: query.status, page: query.page, ok: false, error })
           },
         )
       },
@@ -116,12 +121,21 @@ export function useLeadsQuery(): UseLeadsQueryResult {
   const currentKey = queryKey(query)
   const isLoading = settled?.key !== currentKey
   const error = settled && settled.key === currentKey && !settled.ok ? settled.error : null
+  // "Tentar de novo" em andamento: a última consulta aceita falhou e a atual é
+  // a mesma (filtro + página), só com outra tentativa.
+  const isRetrying =
+    isLoading &&
+    settled !== null &&
+    !settled.ok &&
+    settled.status === query.status &&
+    settled.page === query.page
 
   return {
     selected: { status: query.status, page: query.page },
     displayed,
     isLoading,
     error,
+    isRetrying,
     changeStatus,
     changePage,
     retry,

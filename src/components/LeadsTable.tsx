@@ -15,6 +15,8 @@ interface LeadsTableProps {
    * A tabela é marcada visualmente e a legenda fica visível.
    */
   staleSource?: string | null
+  /** A última consulta falhou: as linhas podem estar desatualizadas (tom de aviso). */
+  failed?: boolean
 }
 
 const COLUMNS = ['Nome', 'E-mail', 'Telefone', 'Origem', 'Status', 'Criado em'] as const
@@ -27,7 +29,13 @@ const STATUS_CLASS: Record<LeadStatus, string> = {
   Convertido: styles.statusConvertido,
 }
 
-export function LeadsTable({ leads, isLoading, emptyMessage, staleSource }: LeadsTableProps) {
+export function LeadsTable({
+  leads,
+  isLoading,
+  emptyMessage,
+  staleSource,
+  failed = false,
+}: LeadsTableProps) {
   const isInitialLoading = leads === null
   const isStale = Boolean(staleSource) && !isInitialLoading
 
@@ -35,6 +43,7 @@ export function LeadsTable({ leads, isLoading, emptyMessage, staleSource }: Lead
     styles.wrapper,
     isLoading && !isInitialLoading ? styles.refreshing : '',
     isStale ? styles.stale : '',
+    failed && !isInitialLoading ? styles.failed : '',
   ].join(' ')
 
   return (

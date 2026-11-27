@@ -16,6 +16,15 @@
   border-left: 4px solid var(--color-brand-slate);
 }
 
+/* Última consulta falhou: dados possivelmente desatualizados. */
+.failed {
+  border-left: 4px solid var(--color-warning);
+}
+
+.failed tbody {
+  opacity: 0.6;
+}
+
 .staleCaption {
   padding: var(--space-2) var(--space-4);
   background: var(--color-page);

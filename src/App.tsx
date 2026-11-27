@@ -15,12 +15,19 @@ function emptyMessageFor(status: StatusFilterValue): string {
   return status === 'Todos' ? 'Nenhum lead encontrado.' : `Nenhum lead com status ${status}.`
 }
 
+/** "os leads com status "Convertido" (página 1)" / "todos os leads (página 2)". */
+function describeSelection(status: StatusFilterValue, page: number): string {
+  const what = status === 'Todos' ? 'todos os leads' : `os leads com status "${status}"`
+  return `${what} (página ${page})`
+}
+
 function App() {
-  const { selected, displayed, isLoading, error, changeStatus, changePage, retry } =
+  const { selected, displayed, isLoading, error, isRetrying, changeStatus, changePage, retry } =
     useLeadsQuery()
 
-  const hasError = error !== null
-  const showErrorWithoutData = hasError && displayed === null
+  // A consulta selecionada falhou (ou um "Tentar de novo" dela está em andamento).
+  const hasFailure = error !== null || isRetrying
+  const showErrorWithoutData = hasFailure && displayed === null
 
   // Os dados da tabela são de outra consulta (carregando ou falha)?
   const isStale =
@@ -59,6 +66,7 @@ function App() {
           <StatusFilter
             value={selected.status}
             displayedValue={displayed?.status ?? null}
+            selectedFailed={hasFailure}
             onChange={changeStatus}
           />
           <span className={styles.loading} role="status" aria-live="polite">
@@ -75,15 +83,37 @@ function App() {
 
         {showErrorWithoutData ? (
           <ListNotice
+            variant="error"
             title={LIST_ERROR_TITLE}
             description={LIST_ERROR_DESCRIPTION}
             onRetry={retry}
+            retrying={isRetrying}
           />
         ) : (
           <>
-            {hasError && (
+            {hasFailure && displayed && (
               <div className={styles.noticeSpacing}>
-                <ListNotice title={LIST_ERROR_TITLE} onRetry={retry} />
+                <ListNotice
+                  variant="stale"
+                  title={
+                    isStale
+                      ? `Não foi possível carregar ${describeSelection(selected.status, selected.page)}.`
+                      : 'Não foi possível atualizar os leads.'
+                  }
+                  description={
+                    isStale ? (
+                      <>
+                        Os dados abaixo são de{' '}
+                        <strong>{describeQuery(displayed.status, displayed.page)}</strong> e podem
+                        estar desatualizados.
+                      </>
+                    ) : (
+                      'Os dados abaixo podem estar desatualizados.'
+                    )
+                  }
+                  onRetry={retry}
+                  retrying={isRetrying}
+                />
               </div>
             )}
             <LeadsTable
@@ -93,6 +123,7 @@ function App() {
               staleSource={
                 isStale && displayed ? describeQuery(displayed.status, displayed.page) : null
               }
+              failed={hasFailure}
             />
             {displayed && (
               <div className={styles.footer}>

@@ -78,6 +78,18 @@
   box-shadow: inset 0 0 0 1px var(--color-brand-slate);
 }
 
+/* Filtro selecionado cuja consulta falhou: contorno tracejado no tom de aviso. */
+.failed .input:checked + .text {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  outline: 2px dashed var(--color-warning);
+  outline-offset: -2px;
+}
+
+.failedIcon {
+  font-size: 13px;
+}
+
 .mark {
   padding: 0 6px;
   border-radius: 999px;

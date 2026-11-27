@@ -11,6 +11,8 @@ interface StatusFilterProps {
    * (carregando ou falha), essa opção recebe a marca "exibindo".
    */
   displayedValue: StatusFilterValue | null
+  /** A consulta do filtro selecionado falhou: a opção recebe contorno tracejado e ⚠. */
+  selectedFailed?: boolean
   onChange: (value: StatusFilterValue) => void
 }
 
@@ -18,7 +20,12 @@ interface StatusFilterProps {
  * Escolha única de status. Usa rádios nativos: o navegador já cuida da
  * seleção única e da navegação por setas no teclado.
  */
-export function StatusFilter({ value, displayedValue, onChange }: StatusFilterProps) {
+export function StatusFilter({
+  value,
+  displayedValue,
+  selectedFailed = false,
+  onChange,
+}: StatusFilterProps) {
   const showDisplayedMark = displayedValue !== null && displayedValue !== value
 
   return (
@@ -27,11 +34,14 @@ export function StatusFilter({ value, displayedValue, onChange }: StatusFilterPr
       <div className={styles.options}>
         {OPTIONS.map((option) => {
           const isDisplayed = showDisplayedMark && option === displayedValue
+          const isFailed = selectedFailed && option === value
+          const optionClass = [
+            styles.option,
+            isDisplayed ? styles.displayed : '',
+            isFailed ? styles.failed : '',
+          ].join(' ')
           return (
-            <label
-              key={option}
-              className={`${styles.option} ${isDisplayed ? styles.displayed : ''}`}
-            >
+            <label key={option} className={optionClass}>
               <input
                 type="radio"
                 name="status-filter"
@@ -41,6 +51,11 @@ export function StatusFilter({ value, displayedValue, onChange }: StatusFilterPr
                 className={styles.input}
               />
               <span className={styles.text}>
+                {isFailed && (
+                  <span className={styles.failedIcon} aria-hidden="true">
+                    ⚠
+                  </span>
+                )}
                 {option}
                 {isDisplayed && <span className={styles.mark}>exibindo</span>}
               </span>
