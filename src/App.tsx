@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import styles from './App.module.css'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { LeadForm } from './components/LeadForm'
@@ -47,6 +47,9 @@ function App() {
   const leadForm = useLeadForm()
   const { reset: resetLeadForm, status: leadFormStatus } = leadForm
   const [isPanelOpen, setPanelOpen] = useState(false)
+  // O painel devolve o foco a este botão ao fechar (no Safari, o clique do
+  // mouse não foca o botão; ver SidePanel).
+  const newLeadButtonRef = useRef<HTMLButtonElement>(null)
   const [isDiscardConfirmOpen, setDiscardConfirmOpen] = useState(false)
 
   // Durante o envio e durante a mensagem de sucesso o painel não fecha (§8.2, Q3b).
@@ -123,6 +126,7 @@ function App() {
             <p className={styles.total}>{totalText}</p>
           </div>
           <button
+            ref={newLeadButtonRef}
             type="button"
             className={`${buttons.button} ${buttons.primary}`}
             onClick={() => setPanelOpen(true)}
@@ -216,6 +220,7 @@ function App() {
         title="Novo lead"
         onRequestClose={requestClosePanel}
         closeDisabled={isPanelLocked}
+        returnFocusRef={newLeadButtonRef}
         footer={
           <>
             <button

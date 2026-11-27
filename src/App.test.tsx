@@ -7,7 +7,7 @@
  * depender de tempo real. A aplicação continua usando a API real.
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { FILTER_DEBOUNCE_MS } from './config'
 import type { Lead, LeadsPage, LeadStatus } from './types/lead'
@@ -275,5 +275,42 @@ describe('listagem — paginação e falhas', () => {
     expect(rowNames()).toEqual(['Lead Todos p2 1', 'Lead Todos p2 2'])
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(pagedFetchMock).toHaveBeenCalledTimes(3)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Painel: o foco volta ao botão que o abriu (defeito da §13.9).
+// O jsdom não implementa showModal()/close() do <dialog> (Q7). Aqui entra um
+// substituto mínimo, só neste bloco: abre e fecha pelo atributo `open`.
+// ---------------------------------------------------------------------------
+
+describe('painel — foco ao fechar', () => {
+  beforeEach(() => {
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    }
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+      this.removeAttribute('open')
+    }
+  })
+
+  afterEach(() => {
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal')
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
+  })
+
+  it('aberto por clique (que não dá foco ao botão, como no Safari), devolve o foco ao "+ Novo lead"', async () => {
+    render(<App />)
+    await advance(RESPONSE_DELAY_MS.Todos)
+
+    const trigger = screen.getByRole('button', { name: '+ Novo lead' })
+    // fireEvent.click não foca o botão: o mesmo que o clique do mouse no Safari.
+    fireEvent.click(trigger)
+    expect(trigger).not.toHaveFocus()
+    expect(screen.getByLabelText('Nome')).toHaveFocus()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
+
+    expect(trigger).toHaveFocus()
   })
 })

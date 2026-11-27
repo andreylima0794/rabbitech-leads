@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react'
 import buttons from '../styles/buttons.module.css'
 import { trapTabKey } from '../utils/focusTrap'
 import styles from './SidePanel.module.css'
@@ -19,6 +19,13 @@ interface SidePanelProps {
    * chegando a onRequestClose; quem usa o painel decide ignorá-los.
    */
   closeDisabled?: boolean
+  /**
+   * Elemento que recebe o foco quando o painel fecha (em geral, o botão que o
+   * abriu). Sem ele, o foco volta ao que estava focado ao abrir — o que falha
+   * no Safari, onde o clique do mouse não foca o botão e o foco ficava no
+   * <body> (§13.9).
+   */
+  returnFocusRef?: RefObject<HTMLElement | null>
 }
 
 /**
@@ -27,8 +34,8 @@ interface SidePanelProps {
  * O `showModal()` dá de graça: a página ao fundo fica inerte (sem clique nem
  * foco) e o ::backdrop, onde aplicamos o desfoque. Este componente completa:
  * foco inicial (elemento com `data-autofocus`), Tab contido, Esc e clique
- * fora passando por `onRequestClose`, e devolução do foco ao elemento que
- * estava focado antes de abrir.
+ * fora passando por `onRequestClose`, e devolução do foco ao fechar
+ * (`returnFocusRef`, ou o elemento que estava focado antes de abrir).
  */
 export function SidePanel({
   open,
@@ -37,6 +44,7 @@ export function SidePanel({
   children,
   footer,
   closeDisabled = false,
+  returnFocusRef,
 }: SidePanelProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const previouslyFocused = useRef<HTMLElement | null>(null)
@@ -54,9 +62,10 @@ export function SidePanel({
       dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus()
     } else if (!open && dialog.open) {
       dialog.close()
-      previouslyFocused.current?.focus()
+      const focusTarget = returnFocusRef?.current ?? previouslyFocused.current
+      focusTarget?.focus()
     }
-  }, [open])
+  }, [open, returnFocusRef])
 
   return (
     <dialog
