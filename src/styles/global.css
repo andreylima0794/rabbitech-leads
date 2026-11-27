@@ -1,0 +1,126 @@
+/*
+ * Estilos globais: fontes, tokens de design e reset leve.
+ * Cores e tipografia seguem o Manual de Marca RabbITech (ver docs/especificacao.md §4).
+ */
+
+/* ---------- Fontes (SIL OFL 1.1 — licença no OFL.txt da pasta de cada fonte) ---------- */
+
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 400 700;
+  font-stretch: 100% 125%;
+  font-display: swap;
+  src: url('../assets/fonts/archivo/Archivo-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/inter/Inter-latin.woff2') format('woff2');
+}
+
+/* ---------- Tokens ---------- */
+
+:root {
+  /* Paleta da marca (manual) */
+  --color-brand-ink: #0a0b13;    /* azul acinzentado */
+  --color-brand-slate: #404850;  /* azul apagado escuro */
+  --color-brand-mist: #8d99a8;   /* azul apagado claro — não usar como texto em fundo claro (2,9:1) */
+  --color-brand-silver: #d9d9d9; /* cinza claro */
+
+  /* Superfícies e texto */
+  --color-page: #f4f5f6;
+  --color-surface: #ffffff;
+  --color-text: var(--color-brand-ink);
+  --color-text-muted: var(--color-brand-slate);
+  --color-border: var(--color-brand-silver);
+
+  /* Feedback (fora do manual, aprovado em Q2) */
+  --color-danger: #b42318;
+  --color-danger-bg: #fdecea;
+  --color-success: #1e6b47;
+  --color-success-bg: #e7f4ee;
+  --color-warning: #7a4d00;
+  --color-warning-bg: #fdf3dc;
+
+  /* Tipografia */
+  --font-heading: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Espaçamento (escala 4/8) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* Forma */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --content-max-width: 1200px;
+
+  /* Foco */
+  --focus-ring: 2px solid var(--color-brand-ink);
+}
+
+/* ---------- Reset leve ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-heading);
+  line-height: 1.2;
+}
+
+p {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

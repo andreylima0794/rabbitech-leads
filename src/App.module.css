@@ -1,0 +1,40 @@
+.container {
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: 0 var(--space-5);
+}
+
+@media (max-width: 767px) {
+  .container {
+    padding: 0 var(--space-4);
+  }
+}
+
+/* Faixa escura da marca no topo */
+.brandBar {
+  background: var(--color-brand-ink);
+  color: var(--color-brand-silver);
+  border-bottom: 1px solid var(--color-brand-slate);
+}
+
+.brandBar .container {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+}
+
+.brandTitle {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-stretch: 112.5%;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+
+.pageTitle {
+  margin-top: var(--space-6);
+  font-size: 28px;
+  font-weight: 700;
+  font-stretch: 112.5%;
+}

@@ -71,9 +71,20 @@ terminal.
 - A comunicação é **só por HTTP**. A aplicação não usa mock, fixture nem dado local.
   - O `fetch` é simulado **exclusivamente** nos testes automatizados (§10).
 - A URL base vem de `VITE_API_URL`, com padrão `http://localhost:3001`.
-- **CORS (P6):** será testado com a API no ar, no início da Etapa 1.
-  - Se o navegador for bloqueado, a solução avaliada é o proxy do servidor de desenvolvimento do
-    Vite (`server.proxy`), sem alterar a API. Essa solução será apresentada antes de ser aplicada.
+- **CORS (P6) — resultado:**
+  - Testado em 26/11/2026, por HTTP, com a API no modo padrão e o cabeçalho
+    `Origin: http://localhost:5173`.
+
+    | Chamada | Status | Cabeçalhos CORS |
+    |---|---|---|
+    | `GET /health` | 200 | `Access-Control-Allow-Origin: *` |
+    | `GET /leads?page=1&limit=10` | 200 | `Access-Control-Allow-Origin: *` |
+    | `OPTIONS /leads` (preflight de POST com `Content-Type: application/json`) | 204 | `Allow-Origin: *`, `Allow-Methods: GET, POST, OPTIONS`, `Allow-Headers: Content-Type`, `Max-Age: 86400` |
+
+  - **Decisão:** o frontend chama `http://localhost:3001` **diretamente**. O proxy do Vite **não é
+    necessário** e não foi configurado.
+  - A confirmação dentro do navegador acontece na Etapa 3, com a primeira chamada real da
+    listagem.
 
 ---
 
@@ -82,11 +93,19 @@ terminal.
 | Item | Versão | Observação |
 |---|---|---|
 | Node | **22.23.5 LTS** (instalado via Homebrew, `/opt/homebrew/bin/node`) | npm 10.9.9. Atende o Vite 8 (`^20.19.0 \|\| >=22.12.0`) e o jsdom 31 (`^22.22.2`). O projeto declara `engines.node` e um `.nvmrc` com `22`. |
-| React / React DOM | 19.3.x | — |
-| Vite | 8.x, via `create-vite` 9.4 com o template `react-ts` | — |
-| TypeScript | a versão fixada pelo template | — |
-| ESLint | a configuração do template, mantida (P10) | — |
+| React / React DOM | **19.3.1** | — |
+| Vite | **8.4.0**, via `create-vite` 9.4.0 com o template `react-ts` | — |
+| TypeScript | **7.0.2** (`~7.0.2`, fixada pelo template) | `"strict": true` declarado explicitamente em `tsconfig.app.json` e `tsconfig.node.json`. Confirmado com `tsc --showConfig`. |
+| Linter | **oxlint 1.95** (o do template, mantido conforme P10) | O `create-vite` 9.4 trocou o ESLint pelo oxlint. A configuração do template (`.oxlintrc.json`) foi mantida sem alterações (ver nota abaixo). |
 | Estilos | **CSS puro com CSS Modules** (P1, P4), sem biblioteca de UI | — |
+
+**Nota sobre o linter.** A especificação previa "manter o ESLint do template" (P10), mas o template
+atual entrega o **oxlint**. Foi mantido o linter que o template fornece, que é a intenção da P10.
+
+- A configuração do template ativa `react/rules-of-hooks`, mas **não** ativa a regra
+  `react/exhaustive-deps`, que confere as dependências do `useEffect`.
+- Essa regra existe no oxlint e só exige uma linha no `.oxlintrc.json`, sem dependência nova.
+- A decisão de ativá-la fica para o responsável, antes da Etapa 3.
 
 **Testes** (P17, somente `devDependencies`, versões de 26/11/2026):
 
@@ -137,9 +156,16 @@ excesso de termos técnicos. Os textos da interface seguem esse tom.
 
 **Decisão (Q1):**
 
-- Archivo e Inter, em arquivos `.woff2` versionados em `src/assets/fonts/`.
-- O arquivo de licença das fontes (`OFL.txt`) fica na mesma pasta.
-- Não há dependência npm nem requisição externa.
+- Archivo e Inter, em arquivos `.woff2` versionados em `src/assets/fonts/<fonte>/`.
+- Cada pasta tem o `OFL.txt` da sua fonte, baixado de `github.com/google/fonts` (`ofl/archivo` e
+  `ofl/inter`). São dois arquivos porque cada fonte tem o próprio aviso de copyright.
+- Não há dependência npm nem requisição externa em tempo de execução.
+- **Origem dos `.woff2`:**
+  - O repositório `google/fonts` só publica os TTF variáveis: 658 KB (Archivo) e 876 KB (Inter).
+  - Para não instalar ferramenta de conversão, foram usados os `.woff2` que o próprio serviço do
+    Google Fonts gera a partir desses TTFs (`fonts.gstatic.com`).
+  - Só o subconjunto **latin**, que cobre o português: Archivo com peso 400–700 e largura 100–125%
+    (90 KB); Inter com peso 400–700 (73 KB).
 
 Alternativas livres (licença SIL OFL) consideradas:
 
@@ -317,7 +343,8 @@ um canto chanfrado sutil via `clip-path` no cabeçalho, sujeito a aprovação. O
     │   ├── ConfirmDialog.tsx / .module.css  confirmação Sim/Não de descarte (Q3)
     │   ├── LeadForm.tsx / .module.css       campos, erros por campo, erro do servidor, mensagem de sucesso
     │   └── LeadForm.test.tsx                validação na UI, 400, 500, preservação dos campos
-    ├── assets/fonts/               Archivo e Inter em .woff2 + OFL.txt (Q1)
+    ├── env.d.ts                    tipagem de import.meta.env (VITE_API_URL)
+    ├── assets/fonts/               archivo/ e inter/: .woff2 + OFL.txt de cada fonte (Q1)
     ├── styles/
     │   └── global.css              tokens (:root), reset leve, @font-face, foco visível
     └── test/
@@ -651,7 +678,7 @@ Correções descobertas no meio do caminho ganham commits `fix:` próprios.
 
 | # | Decisão |
 |---|---|
-| Q1 | Archivo + Inter em `.woff2` no repositório (`src/assets/fonts/`), junto com o arquivo de licença `OFL.txt`. |
+| Q1 | Archivo + Inter em `.woff2` no repositório (`src/assets/fonts/<fonte>/`), cada uma com o seu `OFL.txt`. |
 | Q2 | Cores de feedback aprovadas. Etiquetas de status nos tons da marca, com o texto sempre visível (a cor não carrega o significado sozinha). |
 | Q3 | Confirmação de descarte em um segundo `<dialog>`, com foco inicial em "Não" e Esc = "Não". Fechamento bloqueado durante a mensagem de sucesso. Definição de "tem dados digitados" conforme a §8.4. |
 | Q4 | Cabeçalho "Gestão de clientes", sem o nome da marca. |
