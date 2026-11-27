@@ -70,6 +70,9 @@ npm run build             # tsc -b + build do Vite
   lead, se o servidor gravar antes de falhar. **Nesta API**, o responsável verificou que não: fez
   vários `POST` até ocorrer um 500 e conferiu na lista e no total de leads que o lead não foi
   criado. Isso não vale para outros servidores.
+- **Tab passa pela barra de endereço (Safari):** a especificação previa o Tab circulando só dentro
+  do painel. No teste à mão no Safari, o foco também passa pela barra de endereço do navegador,
+  mas nunca vai para a página atrás. Registrado como diferença; o código não foi alterado.
 - **Foco depois de um "Tentar de novo" da listagem que dá certo:** a faixa sai da tela junto com o
   botão que tinha o foco, e o foco do teclado volta ao `body`. Não foi tratado.
 - **Lista antiga na tela:** quando a consulta falha, a tabela continua mostrando os dados da última
@@ -127,23 +130,34 @@ Testado à mão pelo responsável, com a API no modo padrão (detalhes na §13 d
 
 - **Cadastro:** vários cadastros com sucesso, e a lista atualiza depois de cada um; não é possível
   cadastrar com campo faltando; máscara de telefone.
-- **Falhas do cadastro:** um 500 no `POST` não cria o lead (P16); depois de um 500, o "Tentar de
-  novo" reenviou e o lead foi criado; com e-mail repetido, a mensagem do servidor ("Já existe um
+- **Falhas do cadastro:** um 500 no `POST` não cria o lead (P16: vários `POST` até um 500,
+  conferindo na lista e no total); depois de um 500, o "Tentar de novo" reenviou, o lead foi
+  criado e os campos continuaram preenchidos até lá; com e-mail repetido, a mensagem do servidor ("Já existe um
   lead cadastrado com este e-mail.") apareceu na tela, sem "Tentar de novo", e os campos
   continuaram preenchidos; telefone repetido é aceito pela API.
 - **Falha real na listagem:** a faixa de aviso apareceu, e o "Tentar de novo" da faixa trouxe a
   lista de volta.
 - **Filtros rápidos:** vários cliques em sequência, e a tabela sempre terminou no último filtro
   clicado. Durante o carregamento, a lista anterior fica marcada como desatualizada (planejado).
-- **Painel:** o botão "+ Novo lead" abre o painel; o desfoque do fundo funciona; o Tab muda de
-  campo; clicar fora com dados digitados mostra a confirmação de descarte.
+- **Volta à página 1:** na página 3 em "Todos", trocar para "Novo" voltou à página 1 e mostrou só
+  leads "Novo".
+- **Lista sem piscar:** ao trocar de página, a lista anterior continua na tela, esmaecida, e nunca
+  pisca em branco.
+- **Painel:**
+  - o botão "+ Novo lead" abre o painel, e o desfoque do fundo funciona;
+  - Esc sem dados fecha direto; com dados, abre o aviso de descarte; "Não" mantém o painel aberto;
+    Esc de novo abre o aviso outra vez; o painel nunca fecha sem concordância; Esc dentro do aviso
+    equivale a "Não";
+  - clicar fora com dados digitados mostra a confirmação de descarte;
+  - Tab (Safari): o foco passa pelos campos do formulário e também pela barra de endereço do
+    navegador, mas nunca vai para a página atrás (diferença em relação à especificação; ver
+    "Limitações conhecidas");
+  - rolagem: a página atrás nunca anda; só o formulário rola.
 
 **Pendente:**
 
-- [ ] Esc no painel: sem dados, fecha direto; com dados, abre a confirmação com o foco em "Não";
-- [ ] Tab cíclico: o foco não escapa do painel para a página atrás;
-- [ ] rolagem travada com o painel aberto (a página não tinha o que rolar; testar com a janela
-  baixa ou com zoom);
+- [ ] foco devolvido ao botão "+ Novo lead" ao fechar o painel;
+- [ ] foco do teclado depois do "Tentar de novo" da listagem (limitação conhecida, ver acima);
 - [ ] redesenho visual: botões de navegação que esticam e filtro que muda de largura com a marca
   "exibindo" ou o ⚠.
 

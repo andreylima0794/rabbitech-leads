@@ -591,6 +591,9 @@ As mensagens fixas foram aprovadas em Q9 com estas condições:
   - ao abrir, vai para o campo Nome;
   - o Tab é cíclico dentro do painel (o tratamento do primeiro e do último focável complementa o
     `showModal()`, para o foco não sair para a barra do navegador);
+  - **diferença observada (teste à mão do responsável, Safari):** o foco passa pelos campos e
+    também pela barra de endereço do navegador, mas nunca vai para a página atrás. Registrada como
+    diferença documentada, sem mudança de código (§13.4);
   - ao fechar, volta ao botão "+ Novo lead".
 - **Fundo inerte:** feito nativamente pelo `showModal()`. Não há clique nem foco nos elementos da
   página.
@@ -795,14 +798,16 @@ Feito pelo responsável, no navegador, com a API rodando via `node src/server.js
 - [x] Desfoque do fundo (`backdrop-filter`) funciona.
 - [x] Tab muda de campo dentro do painel.
 - [x] Clique fora com dados digitados mostra a confirmação de descarte.
-- [ ] **Pendente:** Tab cíclico (o foco não escapa do painel para a página atrás) e foco devolvido
-  ao botão ao fechar.
-- [ ] **Pendente:** Esc. Sem dados, fecha direto; com dados, abre a confirmação com o foco em
-  "Não"; Esc na confirmação = "Não".
-- [ ] **Pendente:** clique fora sem dados (fecha direto) e arrastar uma seleção de dentro para fora
-  (não fecha).
-- [ ] **Pendente:** rolagem da página travada com o painel aberto. Não deu para testar porque a
-  página não tinha o que rolar; testar com a janela baixa ou com zoom.
+- [x] Esc: sem dados, fecha direto; com dados, abre o aviso de descarte; "Não" mantém o painel
+  aberto; Esc de novo abre o aviso outra vez; o painel nunca fecha sem o responsável concordar;
+  Esc dentro do aviso equivale a "Não".
+- [x] Rolagem: a página atrás nunca anda; só o formulário rola.
+- [x] **Tab — diferença documentada (Safari):** o foco passa pelos campos do formulário e também
+  pela barra de endereço do navegador; nunca vai para a página atrás. A §8.5 previa o Tab só
+  dentro do painel. Decisão do responsável: registrar a diferença, sem mudar código.
+- [ ] **Pendente:** foco devolvido ao botão "+ Novo lead" ao fechar o painel.
+- [ ] **Não informado:** foco inicial em "Não" no aviso de descarte; clique fora sem dados (fecha
+  direto); arrastar uma seleção de dentro para fora (não fecha).
 
 ### 13.5 Redesenho: botões de navegação esticam
 
@@ -831,8 +836,10 @@ Feito pelo responsável, no navegador, com a API rodando via `node src/server.js
   um.
 - [x] Campos obrigatórios: não é possível cadastrar se faltar algum campo.
 - [x] Máscara de telefone.
-- [x] Um 500 no `POST` não cria o lead (P16).
-- [x] Cadastro com falha (500): o "Tentar de novo" reenviou, deu sucesso e o lead foi criado.
+- [x] Um 500 no `POST` não cria o lead (P16): vários `POST` até ocorrer um 500, conferindo na lista
+  e no total que o lead não foi criado.
+- [x] Cadastro com falha (500): o "Tentar de novo" reenviou, deu sucesso e o lead foi criado. Os
+  campos continuaram preenchidos.
 - [x] E-mail repetido: a mensagem do servidor ("Já existe um lead cadastrado com este e-mail.")
   apareceu na tela, sem "Tentar de novo", e os campos continuaram preenchidos.
 - [x] Telefone repetido é aceito pela API.
@@ -1031,5 +1038,10 @@ do responsável em `src/App.test.tsx`, com um `fetch` simulado de 3 páginas que
 3. Restaurar com `git checkout -- src/hooks/useLeadsQuery.ts` (`git diff` vazio). A suíte inteira
    passou: `Test Files 4 passed (4)`, `Tests 31 passed (31)`.
 
-Os testes manuais correspondentes (página 2 → troca de filtro; troca de página sem a lista piscar)
-ficam com o responsável.
+**Testes manuais correspondentes** (responsável, API no modo padrão):
+
+- [x] Critério 2: na página 3 em "Todos", trocar para "Novo" voltou à página 1 e mostrou só leads
+  "Novo".
+- [x] Critério 3: ao trocar de página, a lista anterior continua na tela, esmaecida, e nunca pisca
+  em branco.
+- [x] "Tentar de novo" da faixa, depois de uma falha real, trouxe a lista de volta (§13.2).
