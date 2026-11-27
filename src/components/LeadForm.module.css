@@ -67,3 +67,107 @@
   accent-color: var(--color-brand-ink);
   cursor: pointer;
 }
+
+/* ---------- Campo com erro (§5.3) ---------- */
+
+.input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--color-danger);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+/* Ícone desenhado em CSS: a cor nunca é o único sinal (o texto sempre aparece). */
+.errorIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--color-danger);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ---------- Falha do envio (topo do formulário) ---------- */
+
+.submitError {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-danger);
+  border-left-width: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.submitError:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.retry {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-danger);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.retry:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* ---------- Sucesso (substitui os campos) ---------- */
+
+.success {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-success);
+  border-radius: var(--radius-sm);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.success:focus {
+  outline: none;
+}
+
+.successIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-success);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+}

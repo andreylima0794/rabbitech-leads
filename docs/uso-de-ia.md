@@ -140,7 +140,7 @@ corrigiu**, com o motivo. Só entram decisões que realmente aconteceram.
 
 - **Foco após "Sim" na confirmação:**
   - Primeira versão: o painel e a confirmação eram irmãos.
-  - O teste mostrou que o foco ia para o `<body>`, e não para o botão "+ Cadastrar lead". O painel
+  - O teste mostrou que o foco ia para o `<body>`, e não para o botão que abre o painel (então "+ Cadastrar lead", hoje "+ Novo lead"). O painel
     tentava devolver o foco enquanto a confirmação ainda deixava a página inerte.
   - Correção: a confirmação passou a ser filha do painel, e o `keydown` dela não propaga.
 - **`scrollbar-gutter: stable` (sugestão da própria IA, revertida):**
@@ -155,3 +155,12 @@ corrigiu**, com o motivo. Só entram decisões que realmente aconteceram.
   - Para medir a posição final, a animação foi desligada **só no script de teste**.
   - O efeito de desfoque (`backdrop-filter`) não apareceu na captura, então não foi verificado
     visualmente.
+
+## Aprovação da Etapa 7 (27/11/2026)
+
+### Rótulo do botão que abre o painel
+
+- **Sugestão da IA:** "+ Cadastrar lead", porque o pedido da Etapa 7 chamou o botão de
+  "Cadastrar". A especificação (§5.1) previa "+ Novo lead".
+- **Decisão do responsável:** **recusada**. O rótulo ficou "+ Novo lead", como na especificação.
+- **Motivo:** não informado pelo responsável.

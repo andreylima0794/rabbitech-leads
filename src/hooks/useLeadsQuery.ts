@@ -54,6 +54,8 @@ export interface UseLeadsQueryResult {
   changePage: (page: number) => void
   /** Repete a consulta selecionada, com os mesmos filtro e página (sem debounce). */
   retry: () => void
+  /** Depois de um cadastro: página 1, mesmo filtro, nova consulta (sem debounce). */
+  reloadFirstPage: () => void
 }
 
 export function useLeadsQuery(): UseLeadsQueryResult {
@@ -115,6 +117,17 @@ export function useLeadsQuery(): UseLeadsQueryResult {
     setQuery((current) => ({ ...current, reloadKey: current.reloadKey + 1, debounce: false }))
   }, [])
 
+  const reloadFirstPage = useCallback(() => {
+    // Incrementa reloadKey mesmo já estando na página 1: a consulta precisa
+    // sair de novo para trazer o lead recém-criado. O filtro é mantido (P5).
+    setQuery((current) => ({
+      ...current,
+      page: 1,
+      reloadKey: current.reloadKey + 1,
+      debounce: false,
+    }))
+  }, [])
+
   // Estado derivado da chave da consulta SELECIONADA — não existe setLoading
   // manual. Como `query` muda no clique (antes do debounce terminar), o
   // carregando aparece na hora.
@@ -139,5 +152,6 @@ export function useLeadsQuery(): UseLeadsQueryResult {
     changeStatus,
     changePage,
     retry,
+    reloadFirstPage,
   }
 }

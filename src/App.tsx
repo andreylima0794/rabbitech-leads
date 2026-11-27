@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import styles from './App.module.css'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { LeadForm } from './components/LeadForm'
@@ -7,6 +7,7 @@ import { ListNotice } from './components/ListNotice'
 import { Pagination } from './components/Pagination'
 import { SidePanel } from './components/SidePanel'
 import { StatusFilter } from './components/StatusFilter'
+import { SUCCESS_MESSAGE_MS } from './config'
 import { useLeadForm } from './hooks/useLeadForm'
 import { useLeadsQuery } from './hooks/useLeadsQuery'
 import buttons from './styles/buttons.module.css'
@@ -30,21 +31,48 @@ function describeSelection(status: StatusFilterValue, page: number): string {
 }
 
 function App() {
-  const { selected, displayed, isLoading, error, isRetrying, changeStatus, changePage, retry } =
-    useLeadsQuery()
+  const {
+    selected,
+    displayed,
+    isLoading,
+    error,
+    isRetrying,
+    changeStatus,
+    changePage,
+    retry,
+    reloadFirstPage,
+  } = useLeadsQuery()
 
-  // ---- Painel de cadastro (Etapa 7: abrir/fechar e descarte; envio na Etapa 8) ----
+  // ---- Painel de cadastro ----
   const leadForm = useLeadForm()
+  const { reset: resetLeadForm, status: leadFormStatus } = leadForm
   const [isPanelOpen, setPanelOpen] = useState(false)
   const [isDiscardConfirmOpen, setDiscardConfirmOpen] = useState(false)
 
+  // Durante o envio e durante a mensagem de sucesso o painel não fecha (§8.2, Q3b).
+  const isPanelLocked = leadFormStatus !== 'idle'
+
   function closePanel() {
     setPanelOpen(false)
-    leadForm.reset() // fechar sem enviar limpa os campos (P14)
+    resetLeadForm() // fechar sem enviar limpa os campos (P14)
   }
+
+  // 201: a mensagem fica SUCCESS_MESSAGE_MS na tela; depois o painel fecha
+  // (o foco volta ao "+ Novo lead") e a listagem recarrega na página 1,
+  // mantendo o filtro (P5).
+  useEffect(() => {
+    if (leadFormStatus !== 'success') return
+    const timer = setTimeout(() => {
+      setPanelOpen(false)
+      resetLeadForm()
+      reloadFirstPage()
+    }, SUCCESS_MESSAGE_MS)
+    return () => clearTimeout(timer)
+  }, [leadFormStatus, resetLeadForm, reloadFirstPage])
 
   /** X, Cancelar, Esc ou clique fora: com dados digitados, pede confirmação (P2). */
   function requestClosePanel() {
+    if (isPanelLocked) return
     if (leadForm.isDirty) {
       setDiscardConfirmOpen(true)
     } else {
@@ -99,7 +127,7 @@ function App() {
             className={`${buttons.button} ${buttons.primary}`}
             onClick={() => setPanelOpen(true)}
           >
-            + Cadastrar lead
+            + Novo lead
           </button>
         </div>
 
@@ -187,23 +215,32 @@ function App() {
         open={isPanelOpen}
         title="Novo lead"
         onRequestClose={requestClosePanel}
+        closeDisabled={isPanelLocked}
         footer={
           <>
             <button
               type="button"
               className={`${buttons.button} ${buttons.secondary}`}
+              disabled={isPanelLocked}
               onClick={requestClosePanel}
             >
               Cancelar
             </button>
-            {/* O envio é implementado na Etapa 8. */}
             <button
               type="submit"
               form={LEAD_FORM_ID}
               className={`${buttons.button} ${buttons.primary}`}
-              disabled
+              disabled={isPanelLocked}
+              aria-busy={leadFormStatus === 'submitting'}
             >
-              Cadastrar
+              {leadFormStatus === 'submitting' ? (
+                <>
+                  <span className={buttons.spinner} aria-hidden="true" />
+                  Cadastrando…
+                </>
+              ) : (
+                'Cadastrar'
+              )}
             </button>
           </>
         }
@@ -211,10 +248,12 @@ function App() {
         <LeadForm
           id={LEAD_FORM_ID}
           values={leadForm.values}
+          errors={leadForm.errors}
+          status={leadFormStatus}
+          submitError={leadForm.submitError}
+          createdLead={leadForm.createdLead}
           onFieldChange={leadForm.setField}
-          onSubmit={() => {
-            /* Etapa 8 */
-          }}
+          onSubmit={leadForm.submit}
         />
         {/* Dentro do painel de propósito: ver o comentário em ConfirmDialog. */}
         <ConfirmDialog

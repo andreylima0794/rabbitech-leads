@@ -221,7 +221,7 @@ um canto chanfrado sutil via `clip-path` no cabeçalho, sujeito a aprovação. O
 ┌───────────────────────────────────────────────────────────────────────┐
 │ ████ Gestão de clientes (faixa #0a0b13, texto #d9d9d9)                 │  cabeçalho da marca
 ├───────────────────────────────────────────────────────────────────────┤
-│ Leads                                          [ + Cadastrar lead ]    │  título (Archivo 700)
+│ Leads                                              [ + Novo lead ]    │  título (Archivo 700)
 │ 42 leads                                                               │  total = `total` da API
 │                                                                        │
 │ Status  [ Todos | Novo | Em contato | Convertido ]   ◌ Carregando…     │  filtro + indicador
@@ -240,7 +240,7 @@ um canto chanfrado sutil via `clip-path` no cabeçalho, sujeito a aprovação. O
   1200 px e respiro lateral de 24 px (16 px no mobile).
 - O título (Archivo 700, cerca de 28 px) é o elemento dominante. O total vem logo abaixo, em
   `#404850` e 14–16 px.
-- O botão "+ Cadastrar lead" (era "Novo lead"; ver §15) é o **único** elemento preenchido em `#0a0b13` na área de conteúdo.
+- O botão "+ Novo lead" (decidido na aprovação da Etapa 7; ver §15) é o **único** elemento preenchido em `#0a0b13` na área de conteúdo.
 
 **Filtro:**
 
@@ -300,7 +300,7 @@ um canto chanfrado sutil via `clip-path` no cabeçalho, sujeito a aprovação. O
   contêiner e a página nunca rola na horizontal.
 - **< 768 px:**
   - o painel ocupa 100% da largura;
-  - o título e o botão "+ Cadastrar lead" se empilham;
+  - o título e o botão "+ Novo lead" se empilham;
   - o filtro pode rolar na horizontal;
   - a paginação mostra só Anterior / "Página X de Y" / Próxima.
 
@@ -511,7 +511,7 @@ invalidadas tenham tido sucesso. Nesse caso:
   1. Mostra a mensagem de sucesso **dentro do painel**: "Lead *Nome* cadastrado com status Novo."
   2. Mantém essa mensagem por `SUCCESS_MESSAGE_MS` (1200 ms, constante nomeada, dentro de 1–1,5 s).
      Durante esse intervalo o painel também não fecha (Q3b).
-  3. Depois fecha o painel, limpa o formulário e devolve o foco ao botão "+ Cadastrar lead".
+  3. Depois fecha o painel, limpa o formulário e devolve o foco ao botão "+ Novo lead".
   4. Recarrega a listagem na página 1, **mantendo o filtro** (P5). O filtro nunca muda para "Novo"
      automaticamente.
 
@@ -567,7 +567,7 @@ As mensagens fixas foram aprovadas em Q9 com estas condições:
   - ao abrir, vai para o campo Nome;
   - o Tab é cíclico dentro do painel (o tratamento do primeiro e do último focável complementa o
     `showModal()`, para o foco não sair para a barra do navegador);
-  - ao fechar, volta ao botão "+ Cadastrar lead".
+  - ao fechar, volta ao botão "+ Novo lead".
 - **Fundo inerte:** feito nativamente pelo `showModal()`. Não há clique nem foco nos elementos da
   página.
 - **Confirmação de descarte:**
@@ -754,7 +754,24 @@ Feito pelo responsável, no navegador, com a API rodando via `node src/server.js
 - [ ] Conferir se o redesenho do Figma foi aplicado **somente** nos arquivos `.module.css`, sem
   alterar a lógica dos componentes (`.tsx`) nem os hooks.
 
-### 13.4 Foco após recuperação da listagem
+### 13.4 Teste manual do painel lateral (Etapa 7)
+
+> Registrado na aprovação da Etapa 7. O responsável testou na mão **só** o botão que abre o
+> painel.
+
+- [x] Botão "+ Novo lead" abre o painel.
+- [ ] Desfoque do fundo (`backdrop-filter`): a ferramenta de captura não mostra o efeito.
+- [ ] Tab cíclico dentro do painel e foco devolvido ao botão ao fechar.
+- [ ] Esc: fecha sem dados; com dados, pede confirmação; Esc na confirmação = "Não".
+- [ ] Clique fora: mesma regra do Esc; arrastar uma seleção de dentro para fora não fecha.
+- [ ] Rolagem da página travada com o painel aberto.
+
+### 13.5 Redesenho: botões de navegação esticam
+
+- [ ] **Observação visual do responsável (Etapa 7):** os botões de navegação esticam. Tratar no
+  redesenho (§13.3), **sem mexer agora**.
+
+### 13.6 Foco após recuperação da listagem
 
 - [ ] Quando um "Tentar de novo" dá certo, a faixa de aviso sai da tela junto com o botão que
   tinha o foco, e o foco do teclado fica sem destino definido (volta ao `body`).
@@ -790,9 +807,10 @@ Feito pelo responsável, no navegador, com a API rodando via `node src/server.js
 
 ## 15. Registro da Etapa 7 — painel lateral e confirmação de descarte
 
-- **Rótulo do botão que abre o painel:** "+ Cadastrar lead". A §5.1 previa "+ Novo lead". O pedido
-  da Etapa 7 chamou o botão de "Cadastrar", mas "Cadastrar" já é o envio dentro do painel. Este
-  rótulo é uma proposta e **aguarda aprovação**; o título do painel continua "Novo lead".
+- **Rótulo do botão que abre o painel:** a IA propôs "+ Cadastrar lead", porque o pedido da Etapa 7
+  chamou o botão de "Cadastrar". O responsável **recusou** a proposta na aprovação da Etapa 7 e
+  manteve **"+ Novo lead"**, como previa a §5.1. A troca foi feita na Etapa 8. O título do painel
+  continua "Novo lead".
 - **Confirmação dentro do painel:** o `ConfirmDialog` é renderizado como filho do `SidePanel`. Os
   efeitos do filho rodam antes dos do pai, então no "Sim" a confirmação fecha primeiro e o painel
   devolve o foco ao botão por último. Como irmãos, o foco ia para o `<body>` (defeito encontrado
@@ -807,4 +825,65 @@ Feito pelo responsável, no navegador, com a API rodando via `node src/server.js
   nada.
 - **Esc:** tratado no `keydown` (com `preventDefault`) e também no evento `cancel`. Os dois caminhos
   passam pela mesma regra de "tem dados digitados?".
-- **Botão "Cadastrar":** fica desabilitado até a Etapa 8.
+- **Botão "Cadastrar":** ficou desabilitado até a Etapa 8.
+
+---
+
+## 16. Registro da Etapa 8 — formulário de cadastro
+
+**Pedido do responsável (pontos obrigatórios):** validar no envio e depois em tempo real; campos
+obrigatórios; e-mail permissivo (a API é a validadora final); telefone só obrigatório e sem
+máscara; animação de envio; 400 com a mensagem do servidor; 500 e falha de rede com texto fixo e
+"Tentar de novo"; campos nunca apagados quando o cadastro falha; sucesso dentro do painel com
+status "Novo" por 1–1,5 s, depois fechar e recarregar a página 1 mantendo o filtro.
+
+**Como ficou:**
+
+- **Validação** (`src/utils/validation.ts`): `validateLead()` pura, com a regra de e-mail da §8.1
+  em checagens explícitas (`isPlausibleEmail`). O tipo `LeadFormValues` mudou de
+  `useLeadForm.ts` para este arquivo, que é quem o valida; o hook o reexporta.
+- **Tempo real sem estado extra:** os erros não ficam guardados. Depois da primeira tentativa de
+  envio, o hook recalcula `validateLead(values)` a cada render.
+- **Foco quando o envio é barrado:** vai para o primeiro campo inválido, na ordem da tela. Para a
+  origem sem nada marcado, vai para a primeira opção ("Site").
+- **Guarda contra envio duplo:** uma `ref` síncrona (`busyRef`), além do status `submitting`.
+  Dois Enter seguidos chegam antes do render que atualiza o status; a `ref` barra o segundo.
+- **Durante o envio:** "Cadastrar" fica `disabled`, com spinner e "Cadastrando…". O botão usa
+  `aria-busy="true"` e, nesse estado, não fica esmaecido (o esmaecido fica para "indisponível").
+  Cancelar e X também ficam `disabled`; Esc e clique fora são ignorados.
+- **Falhas:** a mensagem aparece no topo do formulário (`role="alert"`) e **recebe o foco**, porque
+  o botão que tinha o foco estava desabilitado. O "Tentar de novo" (só em 500, rede e 4xx
+  inesperado) reenvia o que está nos campos, passando pela validação. Os valores nunca são
+  tocados numa falha.
+- **Sucesso:** os campos são trocados por "Lead *Nome* cadastrado com status **Novo**." (`role="status"`,
+  com foco). O nome e o status vêm da resposta 201. Depois de `SUCCESS_MESSAGE_MS` (1200 ms), o
+  painel fecha, o formulário é limpo, o foco volta ao "+ Novo lead" e a listagem recarrega na
+  página 1 com o filtro atual (`reloadFirstPage()` em `useLeadsQuery`, que incrementa `reloadKey`
+  para a consulta sair mesmo já estando na página 1).
+- **Botão que abre o painel:** "+ Novo lead" (decisão da aprovação da Etapa 7).
+
+**Textos novos, propostos pela IA (aguardam aprovação):**
+
+| Situação | Texto |
+|---|---|
+| Nome vazio | "Informe o nome." |
+| E-mail vazio | "Informe o e-mail." |
+| E-mail fora da regra | "Informe um e-mail válido, como nome@empresa.com." |
+| Telefone vazio | "Informe o telefone." |
+| Origem não escolhida | "Selecione a origem." |
+
+**Verificação feita:** `tsc -b`, `npm run lint` e `npm test` sem erros. Um teste descartável
+(apagado depois, não commitado) passou pelo fluxo completo com `fetch` simulado: erros só depois
+do envio, foco no campo, tempo real, 400, 500, rede, campos preservados, sucesso e 4 chamadas no
+total. Os testes definitivos são a Etapa 9.
+
+**Não verificado:** o fluxo no navegador contra a API real. A IA não criou leads de teste na API
+do responsável. Roteiro manual sugerido:
+
+- [ ] Enviar vazio: erros nos campos e foco no Nome; corrigir um campo e ver o erro sumir na hora.
+- [ ] E-mail de um lead existente: aparece a mensagem do servidor, sem "Tentar de novo".
+- [ ] Repetir envios até cair um 500 (cerca de 10%): texto fixo, "Tentar de novo" e campos
+  mantidos.
+- [ ] Desligar a API e enviar: texto de falha de rede e campos mantidos.
+- [ ] Cadastro válido: spinner, mensagem verde por cerca de 1,2 s, painel fecha, lista volta à
+  página 1 com o mesmo filtro e o lead novo aparece no topo (se o filtro for "Todos" ou "Novo").

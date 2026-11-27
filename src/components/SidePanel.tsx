@@ -14,6 +14,11 @@ interface SidePanelProps {
   children: ReactNode
   /** Rodapé fixo (ações). */
   footer?: ReactNode
+  /**
+   * Desabilita o botão X (ex.: durante o envio). Esc e clique fora continuam
+   * chegando a onRequestClose; quem usa o painel decide ignorá-los.
+   */
+  closeDisabled?: boolean
 }
 
 /**
@@ -25,7 +30,14 @@ interface SidePanelProps {
  * fora passando por `onRequestClose`, e devolução do foco ao elemento que
  * estava focado antes de abrir.
  */
-export function SidePanel({ open, title, onRequestClose, children, footer }: SidePanelProps) {
+export function SidePanel({
+  open,
+  title,
+  onRequestClose,
+  children,
+  footer,
+  closeDisabled = false,
+}: SidePanelProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const previouslyFocused = useRef<HTMLElement | null>(null)
   const pointerDownOnBackdrop = useRef(false)
@@ -90,6 +102,7 @@ export function SidePanel({ open, title, onRequestClose, children, footer }: Sid
             type="button"
             className={`${buttons.button} ${buttons.icon}`}
             aria-label="Fechar"
+            disabled={closeDisabled}
             onClick={onRequestClose}
           >
             ×
