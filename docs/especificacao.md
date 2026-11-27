@@ -918,3 +918,48 @@ do responsável. Roteiro manual sugerido:
 - [ ] Desligar a API e enviar: texto de falha de rede e campos mantidos.
 - [ ] Cadastro válido: spinner, mensagem verde por cerca de 1,2 s, painel fecha, lista volta à
   página 1 com o mesmo filtro e o lead novo aparece no topo (se o filtro for "Todos" ou "Novo").
+
+---
+
+## 17. Registro da Etapa 9 — testes do cadastro
+
+**Arquivos:**
+
+- `src/components/LeadForm.test.tsx`: o `LeadForm` ligado ao `useLeadForm` real, **sem o
+  `SidePanel`** (o jsdom não tem `showModal()`/`close()`, §10.1). Um componente de teste monta o
+  formulário com um botão de envio fora do `<form>`, ligado por `form=`, como no rodapé do painel.
+- `src/utils/validation.test.ts`: `isPlausibleEmail`, `validateLead` e `firstInvalidField`.
+- Só o `fetch` é simulado (`vi.stubGlobal`), e só nos testes.
+
+**Casos cobertos em `LeadForm.test.tsx`:**
+
+| Caso | O que o teste confere |
+|---|---|
+| Erros só depois do primeiro envio | digitar e apagar antes de enviar não mostra erro; o envio vazio mostra os 4 erros, foca o Nome e não chama o `fetch` |
+| Tempo real | corrigir o nome tira o erro (e o `aria-invalid`); o e-mail troca de "inválido" para sem erro enquanto se digita; só espaços voltam a ser erro |
+| E-mail inválido barrado | `ana@empresa` mostra o erro, foca o e-mail e não chama o `fetch` |
+| 400 | a `message` do servidor aparece como veio, sem "Tentar de novo"; valores mantidos |
+| 500 | texto fixo, sem a mensagem interna do servidor; valores mantidos; "Tentar de novo" reenvia o mesmo corpo e chega ao sucesso |
+| Falha de rede | texto fixo com "Tentar de novo"; valores mantidos |
+| Sucesso | "Lead Ana Souza cadastrado com status Novo."; o corpo do `POST` vai com `trim()` e telefone formatado |
+| Envio duplicado | dois `submit` no mesmo `act` (sem render entre eles) e um terceiro durante o envio geram **uma só** chamada |
+
+**Prova de que o teste de envio duplicado detecta o bug:**
+
+- **Procedimento:**
+  1. Comentar a guarda `if (busyRef.current) return …` em `src/hooks/useLeadForm.ts`.
+  2. Rodar `npx vitest run src/components/LeadForm.test.tsx`.
+  3. Restaurar com `git checkout -- src/hooks/useLeadForm.ts`.
+  4. Rodar `npx vitest run`.
+- **Sem a guarda**, só esse teste falhou:
+
+  ```
+  × dois envios seguidos geram uma só chamada 103ms
+  AssertionError: expected "vi.fn()" to be called 1 times, but got 2 times
+  Tests  1 failed | 6 passed (7)
+  ```
+
+  O segundo `submit` chegou antes do render que desabilita o botão, e o `POST` saiu duas vezes.
+  É por isso que a guarda é uma `ref` síncrona, e não só o estado `status`.
+- **Com a guarda restaurada**, o arquivo ficou idêntico ao commit (`git diff` vazio) e a suíte
+  inteira passou: `Test Files 4 passed (4)`, `Tests 28 passed (28)`.
