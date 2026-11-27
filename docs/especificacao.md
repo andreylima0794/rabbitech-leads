@@ -815,7 +815,8 @@ Feito pelo responsável, no navegador, com a API rodando via `node src/server.js
 - [x] Foco ao fechar, com o painel **aberto pelo teclado**: o foco volta ao botão mesmo fechando
   com o mouse (testado várias vezes; o Enter reabre o painel).
 - [ ] **Pendente:** Option+Tab dentro do painel: conferir se o foco fica dentro dele.
-- [x] **Defeito (§13.9), corrigido:** aberto com o clique do mouse, o foco não voltava ao botão.
+- [x] **Defeito (§13.9), corrigido e testado à mão:** aberto com o clique do mouse, o foco não
+  voltava ao botão. Depois da correção, o foco volta em todos os modos de fechar (§13.9).
 - [ ] **Não informado:** foco inicial em "Não" no aviso de descarte; clique fora sem dados (fecha
   direto); arrastar uma seleção de dentro para fora (não fecha).
 
@@ -857,6 +858,8 @@ Feito pelo responsável, no navegador, com a API rodando via `node src/server.js
 ### 13.9 Defeito: foco não volta ao botão quando o painel é aberto com o mouse
 
 - [x] **Resolvido** no commit `fix: return focus to the trigger button on panel close` (§19).
+- [x] **Testado à mão pelo responsável, no Safari, depois da correção:** painel aberto com o clique
+  do mouse e fechado pelo X, por Cancelar, por clique fora, pelo Esc, por "Sim" no aviso de descarte (com dados digitados) e pelo fechamento automático depois de um cadastro com sucesso. Em todos, o Enter reabriu o painel: o foco voltou ao botão.
 - Encontrado no teste à mão do responsável: "abri o painel com o clique do mouse
   em '+ Novo lead', fechei com o X e apertei Enter: nada aconteceu, o foco não voltou ao botão. Só
   ocorre quando o painel é aberto com o clique do mouse no Safari; aberto pelo teclado, funciona."
@@ -1094,4 +1097,6 @@ do responsável em `src/App.test.tsx`, com um `fetch` simulado de 3 páginas que
 
   - **Depois da correção:** `tsc -b`, `npm run lint` e `npm run build` sem erros;
     `Test Files 4 passed (4)`, `Tests 32 passed (32)`.
-- **Ainda não testado à mão no Safari** depois da correção.
+- **Teste à mão do responsável, no Safari, depois da correção:** painel aberto com o clique do
+  mouse e fechado de todos os modos: pelo X, por Cancelar, por clique fora, pelo Esc, por "Sim" no aviso de descarte (com dados digitados) e pelo fechamento automático depois de um cadastro com sucesso. Em todos, o Enter reabriu o painel: o foco
+  voltou ao botão.
