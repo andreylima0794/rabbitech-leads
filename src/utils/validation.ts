@@ -7,6 +7,7 @@
  */
 
 import type { LeadOrigem } from '../types/lead'
+import { PHONE_MIN_DIGITS, phoneDigits } from './phone'
 
 /** Valores do formulário. Origem começa vazia: nenhuma pré-selecionada. */
 export interface LeadFormValues {
@@ -30,6 +31,7 @@ export const VALIDATION_MESSAGES = {
   emailRequired: 'Informe o e-mail.',
   emailInvalid: 'Informe um e-mail válido, como nome@empresa.com.',
   telefoneRequired: 'Informe o telefone.',
+  telefoneInvalid: 'Informe um telefone válido, como (42) 99999-9999.',
   origemRequired: 'Selecione a origem.',
 } as const
 
@@ -68,8 +70,12 @@ export function validateLead(values: LeadFormValues): LeadFormErrors {
   if (email === '') errors.email = VALIDATION_MESSAGES.emailRequired
   else if (!isPlausibleEmail(email)) errors.email = VALIDATION_MESSAGES.emailInvalid
 
-  // Telefone: só obrigatório, sem máscara nem formato (P12).
+  // Telefone (P12, revista): o campo já chega formatado pela máscara; aqui só
+  // contam os dígitos — 10 (fixo) ou 11 (celular), com DDD. Mais de 11 não
+  // chega aqui: phoneDigits já corta no 11º.
   if (telefone === '') errors.telefone = VALIDATION_MESSAGES.telefoneRequired
+  else if (phoneDigits(telefone).length < PHONE_MIN_DIGITS)
+    errors.telefone = VALIDATION_MESSAGES.telefoneInvalid
 
   if (!isLeadOrigem(values.origem)) errors.origem = VALIDATION_MESSAGES.origemRequired
 

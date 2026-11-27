@@ -164,3 +164,17 @@ corrigiu**, com o motivo. Só entram decisões que realmente aconteceram.
   "Cadastrar". A especificação (§5.1) previa "+ Novo lead".
 - **Decisão do responsável:** **recusada**. O rótulo ficou "+ Novo lead", como na especificação.
 - **Motivo:** não informado pelo responsável.
+
+## Etapa 8 → mudança da P12: máscara de telefone (27/11/2026)
+
+- **Decisão anterior (P12):** telefone só obrigatório, em texto livre, sem máscara nem formatação.
+- **Nova decisão:** **do responsável**, tomada depois de testar o formulário na mão. O telefone
+  passa a ter máscara automática, sem biblioteca: `formatPhone()` pura em `src/utils/phone.ts`,
+  formato `(DD) 9999-9999` ou `(DD) 99999-9999`, validação de 10 ou 11 dígitos e envio do texto
+  formatado. Os textos das mensagens também foram definidos pelo responsável.
+- **Feito pela IA:** a implementação e os testes unitários da `formatPhone`. Detalhes escolhidos pela
+  IA estão na §16 da especificação (`inputMode`, `autoComplete="tel-national"`, hífen só com dígito
+  depois dele).
+- **Limitação conhecida:** ao editar no meio do número, o cursor pula para o fim do campo, porque o
+  React reescreve o valor a cada alteração. Apagar um caractere da máscara (parêntese, espaço ou
+  hífen) não tem efeito, porque a máscara o recoloca. Não foi tratado, para manter a máscara simples.

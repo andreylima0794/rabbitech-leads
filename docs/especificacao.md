@@ -284,7 +284,7 @@ um canto chanfrado sutil via `clip-path` no cabeçalho, sujeito a aprovação. O
 - Corpo, um campo por linha, cada um com rótulo visível e erro **logo abaixo do campo**:
   - texto `danger` + ícone;
   - `aria-invalid` + `aria-describedby`.
-- Campos: Nome, E-mail, Telefone (texto livre, `type="tel"`, sem máscara, P12) e Origem (grupo de
+- Campos: Nome, E-mail, Telefone (`type="tel"`, com máscara automática; P12 revista, ver §8.1) e Origem (grupo de
   rádio com Site, Indicação e Evento, sem nenhum pré-selecionado).
 - Erro do servidor: faixa no topo do formulário, em `role="alert"`.
 - Rodapé fixo: [Cancelar] secundário e [Cadastrar] primário.
@@ -336,6 +336,8 @@ um canto chanfrado sutil via `clip-path` no cabeçalho, sujeito a aprovação. O
     ├── utils/
     │   ├── validation.ts           validateLead(): obrigatórios + regra de e-mail (P1b)
     │   ├── validation.test.ts
+│   ├── phone.ts                formatPhone() e phoneDigits(): máscara do telefone (P12 revista)
+│   ├── phone.test.ts
     │   └── format.ts               formatDateTime() com Intl
     ├── components/
     │   ├── LeadsTable.tsx / .module.css     tabela apresentacional (linhas, skeleton, vazio, desatualizada)
@@ -493,7 +495,18 @@ invalidadas tenham tido sucesso. Nesse caso:
 
   A implementação é feita com checagens explícitas, sem regex opaca. A API é a validação
   definitiva.
-- **Telefone:** só obrigatório, sem máscara nem formatação.
+- **Telefone** (P12, **revista pelo responsável na Etapa 8**; a versão original era "só
+  obrigatório, sem máscara"):
+  - **máscara automática, sem biblioteca:** `formatPhone()` em `utils/phone.ts`, função pura. Remove
+    o que não é dígito, limita a 11 dígitos e formata `(DD) 9999-9999` (10 dígitos) ou
+    `(DD) 99999-9999` (11 dígitos);
+  - o campo formata **enquanto a pessoa digita** (e também ao colar);
+  - a validação exige **10 ou 11 dígitos**. Vazio: "Informe o telefone."; incompleto: "Informe um
+    telefone válido, como (42) 99999-9999.";
+  - o `POST` envia o **texto formatado**, por exemplo `(42) 99999-9999`;
+  - **limitação conhecida:** ao editar no meio do número, o cursor pula para o fim, porque o React
+    reescreve o valor do campo. Apagar um caractere da máscara (parêntese, espaço ou hífen) também
+    não tem efeito, porque a máscara o recoloca.
 - **Origem:** obrigatória, entre `Site`, `Indicação` e `Evento`.
 - **Momento:**
   - a validação roda no primeiro envio;
@@ -867,15 +880,25 @@ status "Novo" por 1–1,5 s, depois fechar e recarregar a página 1 mantendo o f
   página 1 com o filtro atual (`reloadFirstPage()` em `useLeadsQuery`, que incrementa `reloadKey`
   para a consulta sair mesmo já estando na página 1).
 - **Botão que abre o painel:** "+ Novo lead" (decisão da aprovação da Etapa 7).
+- **Telefone com máscara (mudança da P12, pedida pelo responsável depois de testar na mão):** ver
+  §8.1. Commit próprio (`feat: add phone mask and validation`), com testes unitários da
+  `formatPhone` em `src/utils/phone.test.ts`: vazio, 10 dígitos, 11 dígitos, texto colado com
+  letras e símbolos, mais de 11 dígitos e formatação parcial durante a digitação. Detalhes de
+  implementação escolhidos pela IA:
+  - `inputMode="numeric"`, para o celular abrir o teclado numérico;
+  - `autoComplete="tel-national"` (antes `tel`): o preenchimento automático do navegador vem sem o
+    `+55`, que a máscara leria como DDD 55;
+  - o hífen só aparece quando há dígito depois dele, para o Backspace não ficar preso nele.
 
-**Textos novos, propostos pela IA (aguardam aprovação):**
+**Textos novos (os de nome, e-mail e origem foram propostos pela IA e aguardam aprovação):**
 
 | Situação | Texto |
 |---|---|
 | Nome vazio | "Informe o nome." |
 | E-mail vazio | "Informe o e-mail." |
 | E-mail fora da regra | "Informe um e-mail válido, como nome@empresa.com." |
-| Telefone vazio | "Informe o telefone." |
+| Telefone vazio | "Informe o telefone." (definido pelo responsável) |
+| Telefone com menos de 10 dígitos | "Informe um telefone válido, como (42) 99999-9999." (definido pelo responsável) |
 | Origem não escolhida | "Selecione a origem." |
 
 **Verificação feita:** `tsc -b`, `npm run lint` e `npm test` sem erros. Um teste descartável
@@ -887,6 +910,8 @@ total. Os testes definitivos são a Etapa 9.
 do responsável. Roteiro manual sugerido:
 
 - [ ] Enviar vazio: erros nos campos e foco no Nome; corrigir um campo e ver o erro sumir na hora.
+- [ ] Telefone: digitar e ver a máscara se montar; colar um número com letras; enviar com 9 dígitos
+  (erro de incompleto) e com 10 e 11 dígitos (aceito).
 - [ ] E-mail de um lead existente: aparece a mensagem do servidor, sem "Tentar de novo".
 - [ ] Repetir envios até cair um 500 (cerca de 10%): texto fixo, "Tentar de novo" e campos
   mantidos.

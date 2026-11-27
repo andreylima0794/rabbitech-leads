@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, type FormEvent } from 'react'
 import type { LeadFormStatus, SubmitResult } from '../hooks/useLeadForm'
 import type { UserFacingError } from '../services/leadsApi'
 import type { Lead } from '../types/lead'
+import { formatPhone } from '../utils/phone'
 import {
   LEAD_ORIGENS,
   type LeadFormErrors,
@@ -174,9 +175,14 @@ export function LeadForm({
           id={`${fieldId}-telefone`}
           className={styles.input}
           type="tel"
-          autoComplete="tel"
+          inputMode="numeric"
+          // "tel-national": o preenchimento automático sem o +55, que a
+          // máscara leria como DDD 55.
+          autoComplete="tel-national"
           value={values.telefone}
-          onChange={(event) => onFieldChange('telefone', event.target.value)}
+          // Máscara a cada alteração. Limitação: ao editar no meio do número,
+          // o cursor vai para o fim (o valor é reescrito pelo React).
+          onChange={(event) => onFieldChange('telefone', formatPhone(event.target.value))}
           {...describe('telefone')}
         />
         {fieldError('telefone')}
