@@ -817,11 +817,11 @@ Feito pelo responsável, no navegador, com a API rodando via `node src/server.js
 
 ### 13.7 Foco após recuperação da listagem
 
-- [ ] Quando um "Tentar de novo" dá certo, a faixa de aviso sai da tela junto com o botão que
+- [x] **Decisão do responsável (revisão final):** fica como **limitação conhecida**, sem mudar
+  código. Registrada no README.
+- Quando um "Tentar de novo" dá certo, a faixa de aviso sai da tela junto com o botão que
   tinha o foco, e o foco do teclado fica sem destino definido (volta ao `body`).
-  - Decidir para onde levar o foco nesse caso: por exemplo, a tabela ou o título "Leads".
-  - Observado na Etapa 5. Não é requisito daquela etapa; tratar na revisão final, se aprovado.
-  - **Pendente:** ainda não testado à mão.
+  - Observado na Etapa 5.
 
 ### 13.8 Teste manual do cadastro (API no modo padrão)
 
@@ -833,7 +833,9 @@ Feito pelo responsável, no navegador, com a API rodando via `node src/server.js
 - [x] Máscara de telefone.
 - [x] Um 500 no `POST` não cria o lead (P16).
 - [x] Cadastro com falha (500): o "Tentar de novo" reenviou, deu sucesso e o lead foi criado.
-- [x] E-mail repetido é recusado pela API; telefone repetido é aceito.
+- [x] E-mail repetido: a mensagem do servidor ("Já existe um lead cadastrado com este e-mail.")
+  apareceu na tela, sem "Tentar de novo", e os campos continuaram preenchidos.
+- [x] Telefone repetido é aceito pela API.
 
 ---
 
@@ -1001,3 +1003,33 @@ do responsável. Roteiro manual sugerido:
   É por isso que a guarda é uma `ref` síncrona, e não só o estado `status`.
 - **Com a guarda restaurada**, o arquivo ficou idêntico ao commit (`git diff` vazio) e a suíte
   inteira passou: `Test Files 4 passed (4)`, `Tests 28 passed (28)`.
+
+---
+
+## 18. Registro da revisão final — testes da listagem
+
+Lacunas apontadas na revisão (critérios 2, 3 e o "Tentar de novo" da listagem), cobertas a pedido
+do responsável em `src/App.test.tsx`, com um `fetch` simulado de 3 páginas que pode responder 500:
+
+| Teste | O que confere |
+|---|---|
+| Trocar o filtro a partir da página 2 consulta a página 1 | depois de ir à página 2, a troca para "Novo" sai com `status=Novo&page=1`, e a página 1 fica marcada como atual |
+| Linhas anteriores durante o carregamento | 1 ms antes da resposta da página 2, as linhas da página 1 continuam na tela, com "Carregando" e `aria-busy="true"` |
+| "Tentar de novo" da listagem | a página 2 falha com 500, a faixa aparece e os dados da página 1 continuam; o clique repete a página 2, a lista volta e a faixa some |
+
+**Prova de que o primeiro teste detecta o bug:**
+
+1. Em `changeStatus` (`src/hooks/useLeadsQuery.ts`), trocar `page: 1` por `page: current.page`.
+2. Rodar `npx vitest run src/App.test.tsx`:
+
+   ```
+   × trocar o filtro a partir da página 2 consulta a página 1 24ms
+   AssertionError: expected '2' to be '1' // Object.is equality
+   Tests  1 failed | 4 passed (5)
+   ```
+
+3. Restaurar com `git checkout -- src/hooks/useLeadsQuery.ts` (`git diff` vazio). A suíte inteira
+   passou: `Test Files 4 passed (4)`, `Tests 31 passed (31)`.
+
+Os testes manuais correspondentes (página 2 → troca de filtro; troca de página sem a lista piscar)
+ficam com o responsável.

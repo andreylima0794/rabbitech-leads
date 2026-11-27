@@ -70,6 +70,8 @@ npm run build             # tsc -b + build do Vite
   lead, se o servidor gravar antes de falhar. **Nesta API**, o responsável verificou que não: fez
   vários `POST` até ocorrer um 500 e conferiu na lista e no total de leads que o lead não foi
   criado. Isso não vale para outros servidores.
+- **Foco depois de um "Tentar de novo" da listagem que dá certo:** a faixa sai da tela junto com o
+  botão que tinha o foco, e o foco do teclado volta ao `body`. Não foi tratado.
 - **Lista antiga na tela:** quando a consulta falha, a tabela continua mostrando os dados da última
   consulta que deu certo, com aviso e marcação de desatualizada.
 - **`<dialog>` fora dos testes automatizados:** o jsdom não implementa `showModal()`/`close()`.
@@ -80,17 +82,17 @@ npm run build             # tsc -b + build do Vite
 
 ## Testes
 
-`npm test`: 4 arquivos, 28 testes. Só o `fetch` é simulado, e só nos testes.
+`npm test`: 4 arquivos, 31 testes. Só o `fetch` é simulado, e só nos testes.
 
 | Arquivo | Cobre |
 |---|---|
-| `src/App.test.tsx` | concorrência pela tela inteira, com timers falsos: **(a)** resposta antiga que chega depois da nova não sobrescreve a tabela; **(b)** cliques rápidos no filtro geram uma chamada, com o último filtro |
+| `src/App.test.tsx` | concorrência pela tela inteira, com timers falsos: **(a)** resposta antiga que chega depois da nova não sobrescreve a tabela; **(b)** cliques rápidos no filtro geram uma chamada, com o último filtro. Também: trocar o filtro a partir da página 2 consulta a página 1; ao trocar de página, as linhas anteriores continuam na tela durante o carregamento; falha → faixa de aviso → "Tentar de novo" → a lista volta |
 | `src/components/LeadForm.test.tsx` | formulário + hook, sem o painel: erros só depois do primeiro envio e em tempo real; e-mail inválido barrado; 400 com a mensagem do servidor e sem "Tentar de novo"; 500 e rede com texto fixo e "Tentar de novo"; valores mantidos após falhas; sucesso com status "Novo"; dois envios seguidos geram uma chamada |
 | `src/utils/validation.test.ts` | regra de e-mail, campos vazios ou só com espaços, telefone incompleto |
 | `src/utils/phone.test.ts` | `formatPhone`: vazio, 10 e 11 dígitos, texto colado com letras e símbolos, mais de 11 dígitos |
 
-**Prova de que os testes detectam o bug.** As duas proteções foram removidas temporariamente, o
-teste foi rodado e o código foi restaurado com `git checkout` (registro completo nas §14 e §17 da
+**Prova de que os testes detectam o bug.** Cada proteção foi removida temporariamente, o teste
+foi rodado e o código foi restaurado com `git checkout` (registro completo nas §14, §17 e §18 da
 especificação).
 
 - Sem a flag de ignorar (`useLeadsQuery.ts`):
@@ -109,6 +111,14 @@ especificação).
   Tests  1 failed | 6 passed (7)
   ```
 
+- Sem a volta à página 1 ao trocar o filtro (`useLeadsQuery.ts`):
+
+  ```
+  × trocar o filtro a partir da página 2 consulta a página 1
+    AssertionError: expected '2' to be '1'
+  Tests  1 failed | 4 passed (5)
+  ```
+
 Com as proteções restauradas, a suíte inteira passa.
 
 ### Roteiro manual e o que foi testado à mão
@@ -118,8 +128,9 @@ Testado à mão pelo responsável, com a API no modo padrão (detalhes na §13 d
 - **Cadastro:** vários cadastros com sucesso, e a lista atualiza depois de cada um; não é possível
   cadastrar com campo faltando; máscara de telefone.
 - **Falhas do cadastro:** um 500 no `POST` não cria o lead (P16); depois de um 500, o "Tentar de
-  novo" reenviou e o lead foi criado; e-mail repetido é recusado e telefone repetido é aceito pela
-  API.
+  novo" reenviou e o lead foi criado; com e-mail repetido, a mensagem do servidor ("Já existe um
+  lead cadastrado com este e-mail.") apareceu na tela, sem "Tentar de novo", e os campos
+  continuaram preenchidos; telefone repetido é aceito pela API.
 - **Falha real na listagem:** a faixa de aviso apareceu, e o "Tentar de novo" da faixa trouxe a
   lista de volta.
 - **Filtros rápidos:** vários cliques em sequência, e a tabela sempre terminou no último filtro
@@ -133,7 +144,6 @@ Testado à mão pelo responsável, com a API no modo padrão (detalhes na §13 d
 - [ ] Tab cíclico: o foco não escapa do painel para a página atrás;
 - [ ] rolagem travada com o painel aberto (a página não tinha o que rolar; testar com a janela
   baixa ou com zoom);
-- [ ] foco do teclado depois de um "Tentar de novo" que dá certo (hoje vai para o `body`);
 - [ ] redesenho visual: botões de navegação que esticam e filtro que muda de largura com a marca
   "exibindo" ou o ⚠.
 
