@@ -1,0 +1,112 @@
+.wrapper {
+  overflow-x: auto; /* em telas estreitas, só a tabela rola na horizontal */
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: opacity 150ms ease;
+}
+
+/* Consulta em andamento com dados anteriores: mantém as linhas, só esmaece. */
+.refreshing {
+  opacity: 0.7;
+}
+
+.table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table th {
+  background: var(--color-page);
+  color: var(--color-text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.table tbody tr:hover td {
+  background: #fafafb;
+}
+
+.name {
+  font-weight: 500;
+}
+
+.numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Etiquetas de status: só tons da marca; o texto sempre presente carrega o significado. */
+.status {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.statusNovo {
+  background: var(--color-surface);
+  border-color: var(--color-brand-slate);
+  color: var(--color-brand-slate);
+}
+
+.statusEmContato {
+  background: var(--color-brand-silver);
+  color: var(--color-brand-ink);
+}
+
+.statusConvertido {
+  background: var(--color-brand-slate);
+  color: #ffffff;
+}
+
+.empty {
+  padding: var(--space-7) var(--space-4) !important;
+  text-align: center !important;
+  color: var(--color-text-muted);
+}
+
+.skeleton {
+  display: block;
+  height: 12px;
+  width: 70%;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, #eceef1 25%, #f6f7f8 50%, #eceef1 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

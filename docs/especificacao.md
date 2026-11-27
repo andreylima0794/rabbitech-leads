@@ -83,8 +83,10 @@ terminal.
 
   - **Decisão:** o frontend chama `http://localhost:3001` **diretamente**. O proxy do Vite **não é
     necessário** e não foi configurado.
-  - A confirmação dentro do navegador acontece na Etapa 3, com a primeira chamada real da
-    listagem.
+  - **Confirmado no navegador (Etapa 3):** com a página servida pelo Vite em
+    `http://localhost:5173`, o WebKit (motor do Safari) fez `fetch` para
+    `http://localhost:3001/leads?page=1&limit=10` e recebeu 200 em 6 de 6 chamadas, sem bloqueio de
+    CORS. A tabela foi preenchida com os dados reais.
 
 ---
 
