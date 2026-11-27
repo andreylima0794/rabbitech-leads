@@ -62,6 +62,8 @@ npm run build             # tsc -b + build do Vite
 
 - **Cursor na máscara de telefone:** ao editar no meio do número, o cursor pula para o fim, e
   apagar um parêntese, espaço ou hífen não tem efeito (a máscara o recoloca).
+- **Validação permissiva no front:** a máscara aceita DDD inexistente (por exemplo `(00)`), e o
+  e-mail aceita erros de digitação como `gmai.com`; a API é a validadora final.
 - **Telefone pode repetir:** a API recusa e-mail repetido, mas aceita clientes diferentes com o
   mesmo telefone. O front não verifica isso.
 - **Repetir após um 500 (P16):** em tese, reenviar um cadastro depois de um 500 pode duplicar o
@@ -111,18 +113,26 @@ Com as proteções restauradas, a suíte inteira passa.
 
 ### Roteiro manual e o que foi testado à mão
 
-Testado à mão pelo responsável:
+Testado à mão pelo responsável, com a API no modo padrão (detalhes na §13 da especificação):
 
-- o botão "+ Novo lead" abre o painel;
-- a máscara de telefone;
-- o 500 no `POST` não cria o lead (P16);
-- e-mail repetido recusado e telefone repetido aceito pela API.
+- **Cadastro:** vários cadastros com sucesso, e a lista atualiza depois de cada um; não é possível
+  cadastrar com campo faltando; máscara de telefone.
+- **Falhas do cadastro:** um 500 no `POST` não cria o lead (P16); depois de um 500, o "Tentar de
+  novo" reenviou e o lead foi criado; e-mail repetido é recusado e telefone repetido é aceito pela
+  API.
+- **Falha real na listagem:** a faixa de aviso apareceu, e o "Tentar de novo" da faixa trouxe a
+  lista de volta.
+- **Filtros rápidos:** vários cliques em sequência, e a tabela sempre terminou no último filtro
+  clicado. Durante o carregamento, a lista anterior fica marcada como desatualizada (planejado).
+- **Painel:** o botão "+ Novo lead" abre o painel; o desfoque do fundo funciona; o Tab muda de
+  campo; clicar fora com dados digitados mostra a confirmação de descarte.
 
-**Pendente** (itens da §13 da especificação):
+**Pendente:**
 
-- [ ] painel: desfoque do fundo, Tab cíclico, Esc, clique fora e rolagem travada;
-- [ ] API no modo padrão: cliques rápidos entre filtros terminam no último filtro; falha real com a
-  faixa de aviso e "Tentar de novo";
+- [ ] Esc no painel: sem dados, fecha direto; com dados, abre a confirmação com o foco em "Não";
+- [ ] Tab cíclico: o foco não escapa do painel para a página atrás;
+- [ ] rolagem travada com o painel aberto (a página não tinha o que rolar; testar com a janela
+  baixa ou com zoom);
 - [ ] foco do teclado depois de um "Tentar de novo" que dá certo (hoje vai para o `body`);
 - [ ] redesenho visual: botões de navegação que esticam e filtro que muda de largura com a marca
   "exibindo" ou o ⚠.

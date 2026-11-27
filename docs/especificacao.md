@@ -556,6 +556,8 @@ As mensagens fixas foram aprovadas em Q9 com estas condições:
 
 **Outra limitação observada pelo responsável** (não faz parte da verificação do 500):
 
+- A máscara aceita DDD inexistente (por exemplo `(00)`), e o e-mail permissivo do front aceita
+  erros de digitação como `gmai.com`; a API é a validadora final.
 - A API recusa e-mail repetido (400), mas **aceita** cadastrar clientes diferentes com o **mesmo
   telefone**. O frontend não verifica telefone duplicado: a regra de unicidade é da API, e nenhum
   código foi alterado por causa disso.
@@ -768,9 +770,16 @@ Correções descobertas no meio do caminho ganham commits `fix:` próprios.
 Feito pelo responsável, no navegador, com a API rodando via `node src/server.js` (sem
 `start:estavel` nem variáveis de ambiente):
 
-- [ ] Clicar rapidamente entre os filtros: a tabela termina no último filtro escolhido.
-- [ ] Provocar uma falha real (repetindo trocas até aparecer um 500): conferir a faixa de aviso, a
-  identificação dos dados exibidos e o "Tentar de novo".
+> Resultados informados pelo responsável antes da Etapa 11 (27/11/2026).
+
+- [x] Clicar rapidamente entre os filtros: a tabela termina no último filtro escolhido. O
+  responsável clicou várias vezes em sequência, e a tabela sempre terminou no último filtro
+  clicado. Durante o carregamento, a lista anterior fica marcada como desatualizada
+  (comportamento planejado, §7.4).
+- [x] Provocar uma falha real: a faixa de aviso apareceu (o responsável tem print), e o "Tentar de
+  novo" da faixa trouxe a lista de volta.
+- [ ] Identificação dos dados exibidos na faixa ("Os dados abaixo são de…"): não informado
+  separadamente.
 
 ### 13.3 Redesenho do Figma
 
@@ -779,15 +788,21 @@ Feito pelo responsável, no navegador, com a API rodando via `node src/server.js
 
 ### 13.4 Teste manual do painel lateral (Etapa 7)
 
-> Registrado na aprovação da Etapa 7. O responsável testou na mão **só** o botão que abre o
-> painel.
+> Registrado na aprovação da Etapa 7 e atualizado antes da Etapa 11 com o que o responsável
+> testou.
 
 - [x] Botão "+ Novo lead" abre o painel.
-- [ ] Desfoque do fundo (`backdrop-filter`): a ferramenta de captura não mostra o efeito.
-- [ ] Tab cíclico dentro do painel e foco devolvido ao botão ao fechar.
-- [ ] Esc: fecha sem dados; com dados, pede confirmação; Esc na confirmação = "Não".
-- [ ] Clique fora: mesma regra do Esc; arrastar uma seleção de dentro para fora não fecha.
-- [ ] Rolagem da página travada com o painel aberto.
+- [x] Desfoque do fundo (`backdrop-filter`) funciona.
+- [x] Tab muda de campo dentro do painel.
+- [x] Clique fora com dados digitados mostra a confirmação de descarte.
+- [ ] **Pendente:** Tab cíclico (o foco não escapa do painel para a página atrás) e foco devolvido
+  ao botão ao fechar.
+- [ ] **Pendente:** Esc. Sem dados, fecha direto; com dados, abre a confirmação com o foco em
+  "Não"; Esc na confirmação = "Não".
+- [ ] **Pendente:** clique fora sem dados (fecha direto) e arrastar uma seleção de dentro para fora
+  (não fecha).
+- [ ] **Pendente:** rolagem da página travada com o painel aberto. Não deu para testar porque a
+  página não tinha o que rolar; testar com a janela baixa ou com zoom.
 
 ### 13.5 Redesenho: botões de navegação esticam
 
@@ -806,6 +821,19 @@ Feito pelo responsável, no navegador, com a API rodando via `node src/server.js
   tinha o foco, e o foco do teclado fica sem destino definido (volta ao `body`).
   - Decidir para onde levar o foco nesse caso: por exemplo, a tabela ou o título "Leads".
   - Observado na Etapa 5. Não é requisito daquela etapa; tratar na revisão final, se aprovado.
+  - **Pendente:** ainda não testado à mão.
+
+### 13.8 Teste manual do cadastro (API no modo padrão)
+
+> Resultados informados pelo responsável antes da Etapa 11 (27/11/2026).
+
+- [x] Cadastro completo com sucesso: vários cadastros, e a lista atualiza normalmente depois de cada
+  um.
+- [x] Campos obrigatórios: não é possível cadastrar se faltar algum campo.
+- [x] Máscara de telefone.
+- [x] Um 500 no `POST` não cria o lead (P16).
+- [x] Cadastro com falha (500): o "Tentar de novo" reenviou, deu sucesso e o lead foi criado.
+- [x] E-mail repetido é recusado pela API; telefone repetido é aceito.
 
 ---
 
