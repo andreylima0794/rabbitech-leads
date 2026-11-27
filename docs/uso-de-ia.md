@@ -1,6 +1,10 @@
 # Uso de IA
 
-Ferramenta: **Claude Code** (modelo Claude Opus 5.5), usado como assistente no terminal.
+Ferramentas e apoios usados no trabalho:
+
+- **Claude Code** (modelo Claude Opus 5.5): assistente no terminal, que escreveu o código e os documentos deste repositório.
+- **Claude no chat:** colega de engenharia para discutir opções (flag de ignorar + debounce, `response.ok`, a API aceitar um status só). Leu e rodou o código da API fora do projeto; o Claude Code não teve acesso a ele.
+- **GPT e um amigo desenvolvedor:** revisão crítica das decisões (README copiado, mensagem fixa no 500, e-mail permissivo e manter a lista antiga quando a consulta falha).
 
 Este arquivo registra, em ordem cronológica, as sugestões da IA que o responsável **recusou ou
 corrigiu**, com o motivo. Só entram decisões que realmente aconteceram.
@@ -14,7 +18,7 @@ corrigiu**, com o motivo. Só entram decisões que realmente aconteceram.
 - **Sugestão da IA:** não fechar ao clicar fora, para evitar a perda acidental de dados.
 - **Decisão:** fechar também por clique fora, além de X, Cancelar e Esc. Se houver dados
   digitados, qualquer tentativa de fechar pede uma confirmação Sim/Não. Sem dados, fecha direto.
-- **Motivo** *(inferido pela IA, aguardando confirmação do responsável)*: a confirmação já protege os dados e mantém o comportamento esperado de um painel
+- **Motivo:** a confirmação já protege os dados e mantém o comportamento esperado de um painel
   sobreposto.
 
 ### P13 — Mensagem de sucesso do cadastro
@@ -23,7 +27,7 @@ corrigiu**, com o motivo. Só entram decisões que realmente aconteceram.
 - **Decisão:** mostrar a mensagem de sucesso **dentro do painel**, informando o status "Novo", por
   1–1,5 s (constante nomeada). Só então fechar e recarregar a lista na página 1, mantendo o
   filtro.
-- **Motivo** *(inferido pela IA, aguardando confirmação do responsável)*: o usuário vê a confirmação no mesmo lugar onde agiu, antes do painel sumir.
+- **Motivo:** o usuário vê a confirmação no mesmo lugar onde agiu, antes do painel sumir.
 
 ### P15 — README da API
 
@@ -39,9 +43,14 @@ corrigiu**, com o motivo. Só entram decisões que realmente aconteceram.
   - 400 mostra a mensagem do servidor como vier;
   - 500 e falha de rede mostram mensagens fixas do frontend com "Tentar de novo".
   
-  Registrar a limitação teórica e documentar que, **nesta API**, o responsável verificou por HTTP
-  que a falha ocorre antes da gravação, sem generalizar para outros servidores.
-- **Motivo** *(parcialmente inferido pela IA, aguardando confirmação)*: a mensagem de erro interna não é adequada ao usuário, e a limitação precisa ser
+  Registrar a limitação teórica e documentar que, **nesta API**, a falha ocorre antes da gravação,
+  sem generalizar para outros servidores.
+- **Verificação:** feita **pelo responsável**. Fez vários `POST` até ocorrer um 500 e conferiu, na
+  lista e no total de leads, que o lead não foi criado.
+- **Observação separada** (não faz parte da verificação do 500): a API recusa e-mail repetido, mas
+  aceita cadastrar clientes diferentes com o mesmo telefone. Registrado nas limitações da
+  especificação (§8.3), sem mudança de código.
+- **Motivo:** a mensagem de erro interna não é adequada ao usuário, e a limitação precisa ser
   descrita com base em verificação real, não em suposição.
 
 ### P17 — Testes automatizados
@@ -50,7 +59,7 @@ corrigiu**, com o motivo. Só entram decisões que realmente aconteceram.
   escopo.
 - **Decisão:** implementar testes com Vitest e Testing Library cobrindo concorrência, validação e
   erros de cadastro, além do roteiro manual.
-- **Motivo** *(inferido pela IA, aguardando confirmação do responsável)*: a concorrência é o requisito mais crítico e precisa de comprovação reproduzível.
+- **Motivo:** a concorrência é o requisito mais crítico e precisa de comprovação reproduzível.
 
 ---
 
@@ -62,7 +71,7 @@ corrigiu**, com o motivo. Só entram decisões que realmente aconteceram.
   novamente."
 - **Decisão:** aprovar as mensagens fixas só se estiverem em português, **não culparem o usuário**
   e orientarem a tentar novamente. O texto foi reescrito sem o "verifique a conexão".
-- **Motivo:** dito pelo responsável. A mensagem não deve atribuir a falha ao usuário.
+- **Motivo:** motivo não registrado na hora.
 
 ### Etapa 6 — Plano dos testes de concorrência
 
@@ -75,7 +84,7 @@ corrigiu**, com o motivo. Só entram decisões que realmente aconteceram.
   
   No teste (a), demonstrar que ele protege de fato: remover temporariamente a flag de ignorar,
   mostrar o teste falhando e restaurar a flag.
-- **Motivo** *(inferido pela IA, aguardando confirmação)*: um teste que nunca foi visto falhando
+- **Motivo:** um teste que nunca foi visto falhando
   não prova que detecta o bug. Separar os testes deixa claro qual garantia cada um cobre.
 
 ---
@@ -163,7 +172,7 @@ corrigiu**, com o motivo. Só entram decisões que realmente aconteceram.
 - **Sugestão da IA:** "+ Cadastrar lead", porque o pedido da Etapa 7 chamou o botão de
   "Cadastrar". A especificação (§5.1) previa "+ Novo lead".
 - **Decisão do responsável:** **recusada**. O rótulo ficou "+ Novo lead", como na especificação.
-- **Motivo:** não informado pelo responsável.
+- **Motivo:** motivo não registrado na hora.
 
 ## Etapa 8 → mudança da P12: máscara de telefone (27/11/2026)
 
@@ -172,6 +181,7 @@ corrigiu**, com o motivo. Só entram decisões que realmente aconteceram.
   passa a ter máscara automática, sem biblioteca: `formatPhone()` pura em `src/utils/phone.ts`,
   formato `(DD) 9999-9999` ou `(DD) 99999-9999`, validação de 10 ou 11 dígitos e envio do texto
   formatado. Os textos das mensagens também foram definidos pelo responsável.
+- **Motivo:** dito pelo responsável. No teste na mão, o campo de telefone aceitava letras.
 - **Feito pela IA:** a implementação e os testes unitários da `formatPhone`. Detalhes escolhidos pela
   IA estão na §16 da especificação (`inputMode`, `autoComplete="tel-national"`, hífen só com dígito
   depois dele).

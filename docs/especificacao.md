@@ -55,7 +55,9 @@ terminal.
 - valor com vírgula devolve 400;
 - quando o parâmetro se repete, só vale o primeiro;
 - sem `status`, a API lista todos;
-- nesta API, um 500 no `POST /leads` acontece **antes** da gravação (ver §8.3).
+- nesta API, um 500 no `POST /leads` acontece **antes** da gravação (ver §8.3). **Verificado pelo
+  responsável:** fez vários `POST` até ocorrer um 500 e conferiu, na lista e no total de leads, que
+  o lead não foi criado.
 
 **Comportamentos da API que a tela precisa respeitar:**
 
@@ -547,9 +549,16 @@ As mensagens fixas foram aprovadas em Q9 com estas condições:
 
 - Repetir um cadastro após um 500 pode, **em tese**, gerar duplicidade se um servidor gravar os
   dados antes de responder com erro.
-- **Nesta API específica**, o responsável verificou por chamadas HTTP que a falha acontece antes da
-  gravação.
+- **Nesta API específica**, o responsável verificou que a falha acontece antes da gravação: fez
+  vários `POST` até ocorrer um 500 e conferiu, na lista e no total de leads, que o lead não foi
+  criado.
 - Essa observação **não** é generalizada para outros servidores.
+
+**Outra limitação observada pelo responsável** (não faz parte da verificação do 500):
+
+- A API recusa e-mail repetido (400), mas **aceita** cadastrar clientes diferentes com o **mesmo
+  telefone**. O frontend não verifica telefone duplicado: a regra de unicidade é da API, e nenhum
+  código foi alterado por causa disso.
 
 ### 8.4 Fechamento do painel (P2, P14)
 
@@ -740,18 +749,19 @@ Correções descobertas no meio do caminho ganham commits `fix:` próprios.
 
 ### 13.1 Corrigir `docs/uso-de-ia.md`
 
-- [ ] **P16:** remover a afirmação de que o responsável verificou por HTTP que o 500 do POST
-  acontece antes da gravação. A mesma afirmação aparece nesta especificação e também precisa ser
-  revista:
+- [x] **P16:** corrigido antes da Etapa 10. A verificação foi feita pelo responsável e agora está
+  descrita como foi feita (vários `POST` até um 500, conferindo na lista e no total que o lead não
+  foi criado), nos três lugares:
   - §2, lista "Fatos observados pelo responsável" (linha "nesta API, um 500 no `POST /leads`
     acontece antes da gravação");
-  - §8.3, "Limitação conhecida".
-- [ ] **Ferramentas:** incluir as outras ferramentas e apoios usados no trabalho (o chat e o
+  - §8.3, "Limitação conhecida";
+  - `docs/uso-de-ia.md`, entrada da P16.
+- [x] **Ferramentas:** incluir as outras ferramentas e apoios usados no trabalho (o chat e o
   GPT/amigo), não só o Claude Code.
-- [ ] **Motivos inferidos:** confirmar com o responsável, ou corrigir, os motivos marcados como
-  "inferido pela IA, aguardando confirmação" (P2, P13, P16, P17 e o plano da Etapa 6).
-- [ ] **Modelo:** conferir o nome e a versão do modelo citados no topo do arquivo.
-- [ ] **Q9:** conferir o motivo registrado na entrada da Q9.
+- [x] **Motivos inferidos:** confirmados pelo responsável (P2, P13, P16, P17 e o plano da Etapa 6).
+  O texto foi mantido, sem a marca de inferido.
+- [x] **Modelo:** conferido pelo responsável: Claude Opus 5.5.
+- [x] **Q9:** o responsável não lembra o motivo; registrado como "motivo não registrado na hora".
 
 ### 13.2 Teste manual com a API no modo padrão
 
