@@ -771,7 +771,13 @@ Feito pelo responsável, no navegador, com a API rodando via `node src/server.js
 - [ ] **Observação visual do responsável (Etapa 7):** os botões de navegação esticam. Tratar no
   redesenho (§13.3), **sem mexer agora**.
 
-### 13.6 Foco após recuperação da listagem
+### 13.6 Redesenho: filtro de status muda de largura
+
+- [ ] **Observação visual do responsável (Etapa 8):** o filtro de status muda de largura quando a
+  marca "exibindo" ou o ⚠ aparece e empurra as opções vizinhas. Corrigir no redesenho (§13.3),
+  **sem mudar a lógica**.
+
+### 13.7 Foco após recuperação da listagem
 
 - [ ] Quando um "Tentar de novo" dá certo, a faixa de aviso sai da tela junto com o botão que
   tinha o foco, e o foco do teclado fica sem destino definido (volta ao `body`).
