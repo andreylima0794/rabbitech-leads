@@ -60,6 +60,7 @@ npm run build             # tsc -b + build do Vite
 
 ## Limitações conhecidas
 
+- **Edição e exclusão de leads:** fora do escopo, porque a API só oferece listar e cadastrar.
 - **Cursor na máscara de telefone:** ao editar no meio do número, o cursor pula para o fim, e
   apagar um parêntese, espaço ou hífen não tem efeito (a máscara o recoloca).
 - **Validação permissiva no front:** a máscara aceita DDD inexistente (por exemplo `(00)`), e o
@@ -164,6 +165,7 @@ Testado à mão pelo responsável, com a API no modo padrão (detalhes na §13 d
   - teclado (Safari): o Tab normal só passa por campos de texto e pela barra de endereço (o Safari
     pula botões por padrão); com Option+Tab, o foco chega ao "+ Novo lead", e o Enter abre o painel
     (diferença em relação à especificação; ver "Limitações conhecidas");
+  - com o painel aberto, Option+Tab repetido deixa o foco só dentro do painel (volta ao início);
   - foco ao fechar: com o painel aberto pelo teclado, o foco volta ao botão mesmo fechando com o
     mouse (várias vezes; o Enter reabre o painel);
   - foco ao fechar, com o painel aberto pelo **clique do mouse** (depois da correção do foco):
@@ -173,7 +175,6 @@ Testado à mão pelo responsável, com a API no modo padrão (detalhes na §13 d
 
 **Pendente:**
 
-- [ ] Option+Tab dentro do painel: conferir se o foco fica dentro dele;
 - [ ] foco do teclado depois do "Tentar de novo" da listagem (limitação conhecida, ver acima);
 - [ ] redesenho visual: botões de navegação que esticam e filtro que muda de largura com a marca
   "exibindo" ou o ⚠.

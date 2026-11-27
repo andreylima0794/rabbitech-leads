@@ -814,7 +814,8 @@ Feito pelo responsável, no navegador, com a API rodando via `node src/server.js
   Decisão do responsável: registrar a diferença, sem mudar código.
 - [x] Foco ao fechar, com o painel **aberto pelo teclado**: o foco volta ao botão mesmo fechando
   com o mouse (testado várias vezes; o Enter reabre o painel).
-- [ ] **Pendente:** Option+Tab dentro do painel: conferir se o foco fica dentro dele.
+- [x] Option+Tab dentro do painel (Safari): repetido, deixa o foco só dentro do painel (volta ao
+  início).
 - [x] **Defeito (§13.9), corrigido e testado à mão:** aberto com o clique do mouse, o foco não
   voltava ao botão. Depois da correção, o foco volta em todos os modos de fechar (§13.9).
 - [ ] **Não informado:** foco inicial em "Não" no aviso de descarte; clique fora sem dados (fecha
