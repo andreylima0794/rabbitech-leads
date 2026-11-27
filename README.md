@@ -141,8 +141,9 @@ Testado à mão pelo responsável, com a API no modo padrão (detalhes na §13 d
 - **Cadastro:** vários cadastros com sucesso, e a lista atualiza depois de cada um; não é possível
   cadastrar com campo faltando; máscara de telefone.
 - **Falhas do cadastro:** um 500 no `POST` não cria o lead (P16: vários `POST` até um 500,
-  conferindo na lista e no total); depois de um 500, o "Tentar de novo" reenviou, o lead foi
-  criado e os campos continuaram preenchidos até lá; com e-mail repetido, a mensagem do servidor ("Já existe um
+  conferindo na lista e no total); depois de um 500, o "Tentar de novo" reenviou, os campos
+  continuaram preenchidos depois da falha, e o reenvio criou o lead; com e-mail repetido, a
+  mensagem do servidor ("Já existe um
   lead cadastrado com este e-mail.") apareceu na tela, sem "Tentar de novo", e os campos
   continuaram preenchidos; telefone repetido é aceito pela API.
 - **Falha real na listagem:** a faixa de aviso apareceu, e o "Tentar de novo" da faixa trouxe a
