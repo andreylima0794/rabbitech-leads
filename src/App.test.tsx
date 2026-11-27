@@ -6,7 +6,7 @@
  * decide a ordem em que as respostas chegam avançando o relógio, sem
  * depender de tempo real. A aplicação continua usando a API real.
  */
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { FILTER_DEBOUNCE_MS } from './config'
@@ -148,5 +148,132 @@ describe('listagem — concorrência', () => {
     await advance(RESPONSE_DELAY_MS.Convertido)
     expect(rowNames()).toEqual(['Lead Convertido 1', 'Lead Convertido 2', 'Lead Convertido 3'])
     expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Paginação, linhas durante o carregamento e "Tentar de novo" da listagem.
+// Um `fetch` simulado próprio, com 3 páginas, que pode responder 500 de propósito.
+// ---------------------------------------------------------------------------
+
+const PAGED_DELAY_MS = 100
+const PAGED_TOTAL_PAGES = 3
+
+/** Respostas 500 programadas, consumidas na ordem das chamadas. */
+let pagedFailures: boolean[] = []
+
+const pagedFetchMock = vi.fn((input: RequestInfo | URL) => {
+  const params = new URL(String(input)).searchParams
+  const label = params.get('status') ?? 'Todos'
+  const page = Number(params.get('page'))
+  const fail = pagedFailures.shift() ?? false
+  return new Promise<Response>((resolve) => {
+    setTimeout(() => {
+      if (fail) {
+        resolve(
+          new Response(
+            JSON.stringify({ error: { code: 'INTERNAL_ERROR', message: 'Falha simulada.' } }),
+            { status: 500, headers: { 'Content-Type': 'application/json' } },
+          ),
+        )
+        return
+      }
+      const leadStatus: LeadStatus =
+        label === 'Em contato' || label === 'Convertido' ? label : 'Novo'
+      const items = [1, 2].map((index) => fakeLead(leadStatus, index, `${label} p${page}`))
+      const data: LeadsPage = {
+        items,
+        page,
+        limit: 10,
+        total: PAGED_TOTAL_PAGES * 10,
+        totalPages: PAGED_TOTAL_PAGES,
+      }
+      resolve(
+        new Response(JSON.stringify({ data }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      )
+    }, PAGED_DELAY_MS)
+  })
+})
+
+function lastRequest(): URLSearchParams {
+  const calls = pagedFetchMock.mock.calls
+  return new URL(String(calls[calls.length - 1][0])).searchParams
+}
+
+function clickPage(page: number) {
+  fireEvent.click(screen.getByRole('button', { name: `Página ${page}` }))
+}
+
+describe('listagem — paginação e falhas', () => {
+  beforeEach(() => {
+    pagedFailures = []
+    pagedFetchMock.mockClear()
+    vi.stubGlobal('fetch', pagedFetchMock)
+  })
+
+  it('trocar o filtro a partir da página 2 consulta a página 1', async () => {
+    render(<App />)
+    await advance(PAGED_DELAY_MS)
+
+    clickPage(2)
+    await advance(PAGED_DELAY_MS)
+    expect(lastRequest().get('page')).toBe('2')
+    expect(rowNames()).toEqual(['Lead Todos p2 1', 'Lead Todos p2 2'])
+
+    clickFilter('Novo')
+    await advance(FILTER_DEBOUNCE_MS)
+    expect(lastRequest().get('status')).toBe('Novo')
+    expect(lastRequest().get('page')).toBe('1')
+
+    await advance(PAGED_DELAY_MS)
+    expect(rowNames()).toEqual(['Lead Novo p1 1', 'Lead Novo p1 2'])
+    expect(screen.getByRole('button', { name: 'Página 1' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+  })
+
+  it('ao trocar de página, as linhas anteriores continuam na tela durante o carregamento', async () => {
+    render(<App />)
+    await advance(PAGED_DELAY_MS)
+    expect(rowNames()).toEqual(['Lead Todos p1 1', 'Lead Todos p1 2'])
+
+    clickPage(2)
+    await advance(PAGED_DELAY_MS - 1) // a resposta ainda não chegou
+
+    // A lista não fica vazia: as linhas da página 1 continuam, marcadas como ocupadas.
+    expect(screen.getByRole('status')).toHaveTextContent('Carregando')
+    expect(rowNames()).toEqual(['Lead Todos p1 1', 'Lead Todos p1 2'])
+    expect(screen.getByRole('table').closest('[aria-busy]')).toHaveAttribute('aria-busy', 'true')
+
+    await advance(1)
+    expect(rowNames()).toEqual(['Lead Todos p2 1', 'Lead Todos p2 2'])
+    expect(screen.getByRole('status')).toHaveTextContent('')
+  })
+
+  it('"Tentar de novo" depois de uma falha traz a lista de volta', async () => {
+    render(<App />)
+    await advance(PAGED_DELAY_MS)
+
+    // A página 2 falha com 500.
+    pagedFailures = [true]
+    clickPage(2)
+    await advance(PAGED_DELAY_MS)
+
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveTextContent('Não foi possível carregar todos os leads (página 2).')
+    // Os dados da página 1 continuam na tela enquanto isso.
+    expect(rowNames()).toEqual(['Lead Todos p1 1', 'Lead Todos p1 2'])
+
+    fireEvent.click(within(alert).getByRole('button', { name: 'Tentar de novo' }))
+    await advance(PAGED_DELAY_MS)
+
+    expect(lastRequest().get('page')).toBe('2')
+    expect(rowNames()).toEqual(['Lead Todos p2 1', 'Lead Todos p2 2'])
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(pagedFetchMock).toHaveBeenCalledTimes(3)
   })
 })
