@@ -20,6 +20,8 @@ interface ConfirmDialogProps {
  *
  * - O foco inicial vai para "Não" (a opção segura).
  * - Esc equivale a "Não".
+ * - ← e → movem o foco entre "Não" e "Sim", sem dar a volta nas pontas;
+ *   o Enter ativa o botão focado (nativo).
  * - Clique fora não faz nada: a pessoa precisa escolher explicitamente.
  * - Ao fechar, o foco volta ao elemento que estava focado antes de abrir.
  *
@@ -40,6 +42,7 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const cancelButtonRef = useRef<HTMLButtonElement>(null)
+  const confirmButtonRef = useRef<HTMLButtonElement>(null)
   const previouslyFocused = useRef<HTMLElement | null>(null)
   const titleId = useId()
   const messageId = useId()
@@ -76,6 +79,13 @@ export function ConfirmDialog({
           onCancel()
           return
         }
+        // Setas: "Não" fica à esquerda e "Sim" à direita; nas pontas, nada muda.
+        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+          event.preventDefault()
+          const target = event.key === 'ArrowRight' ? confirmButtonRef : cancelButtonRef
+          target.current?.focus()
+          return
+        }
         if (dialogRef.current) trapTabKey(event, dialogRef.current)
       }}
       onCancel={(event) => {
@@ -99,6 +109,7 @@ export function ConfirmDialog({
           {cancelLabel}
         </button>
         <button
+          ref={confirmButtonRef}
           type="button"
           className={`${buttons.button} ${buttons.primary}`}
           onClick={onConfirm}
