@@ -219,9 +219,28 @@ corrigiu**, com o motivo. Só entram decisões que realmente aconteceram.
 - **Correção solicitada pelo responsável:** os primeiros conceitos do painel comprimiam a
   tabela. Essa representação foi recusada e corrigida: o painel cobre a página sem deslocar
   ou redimensionar a tabela. O frontend já usava o diálogo modal correto, que foi preservado.
-- **Limite aplicado:** o seletor de tema aparecia nos conceitos, mas não existe no frontend.
-  Não foi acrescentado. Os dois temas são tratados apenas por CSS e preferência do sistema.
+- **Limite aplicado:** o seletor de tema aparecia nos conceitos, mas não existia no frontend.
+  Não foi acrescentado no redesenho: nele, os dois temas eram tratados apenas por CSS e pela
+  preferência do sistema. O botão veio depois, como funcionalidade pedida pelo responsável (abaixo).
 - **Preservações:** dependências, fontes locais, hooks, API, validações, máscara, mensagens,
   filtros, paginação e fluxos de foco/descarte/cadastro permanecem como recebidos.
 - **Registro e evidências:** [Registro de alterações visuais](Registro_alteracoes_visuais_RabbITech.docx).
   O documento distingue verificações realizadas de limitações e observações fora do escopo.
+
+## Botão de tema claro/escuro (27/11/2026)
+
+- **Pedido do responsável**, depois do redesenho: um botão de tema no canto superior direito do
+  cabeçalho. Os requisitos foram definidos por ele: seguir o sistema sem escolha salva,
+  `localStorage` com try/catch, `data-theme` no `<html>` antes da renderização, CSS sem duplicar os
+  tokens, botão acessível, componente pequeno, testes e commits separados.
+- **Ajustes pedidos pelo responsável na proposta da IA:** conferir com grep se
+  `prefers-color-scheme` aparecia em outro CSS (só no `global.css`); definir também
+  `color-scheme` no `<html>` junto com o `data-theme`; atualizar os textos que diziam "tema só por
+  CSS, sem JavaScript".
+- **Feito pela IA:** implementação (`ThemeToggle`, `src/utils/theme.ts`, script inline no
+  `index.html`, bloco escuro do `global.css` trocado de `@media` para `:root[data-theme='dark']`) e
+  testes (especificação, §21). O teste do storage indisponível foi visto falhando ao tirar o
+  try/catch da leitura, e o try/catch foi restaurado.
+- **Limitação dos testes:** o jsdom não tem `matchMedia`; os testes usam um substituto mínimo. O
+  script inline é executado a partir do texto do `index.html`, o que prova a lógica, mas não a
+  ordem de carregamento no navegador real. A ausência de "piscada" depende do teste manual.

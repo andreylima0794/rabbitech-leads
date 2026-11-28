@@ -23,13 +23,26 @@ A atualização é restrita à aparência: identidade no cabeçalho, marca-d'ág
 superfícies, componentes e estilos dos estados já existentes. O painel continua sobreposto à
 listagem, com desfoque; a tabela mantém sua posição e largura quando ele abre.
 
-Os temas claro e escuro acompanham a preferência do sistema por CSS (`prefers-color-scheme`).
-Não foi acrescentado seletor, estado React ou armazenamento de preferência. As fontes locais
+No redesenho, os temas claro e escuro seguiam só a preferência do sistema, por CSS. Depois dele,
+o responsável pediu um botão de tema (ver abaixo), e o tema passou a ser aplicado por JavaScript
+no atributo `data-theme`. As fontes locais
 Archivo e Inter foram mantidas. Os dois símbolos em `src/assets/brand/` foram extraídos
 diretamente do manual, preservando a transparência original.
 
 Hooks, API, validações, filtros, paginação, mensagens, foco e fluxo de cadastro permanecem
 inalterados. O documento de alterações registra as diferenças e os limites da verificação.
+
+## Botão de tema claro/escuro (pedido pelo responsável, depois do redesenho)
+
+- O botão fica no canto superior direito do cabeçalho (`ThemeToggle`). É um `<button>` com
+  `aria-label="Tema escuro"` e `aria-pressed` ligado quando o tema escuro está ativo.
+- **Sem escolha salva, segue a preferência do sistema** (`prefers-color-scheme`), inclusive se ela
+  mudar com a página aberta. Depois de um clique, vale a escolha.
+- A escolha fica no `localStorage` (chave `rabbitech-theme`), com try/catch. Se o storage falhar, a
+  página funciona, só não lembra a escolha.
+- Um script inline no `index.html` aplica `data-theme` e `color-scheme` no `<html>` **antes da
+  renderização**, para não piscar. O CSS dos temas responde a `:root[data-theme='dark']`, com uma
+  cópia só dos tokens. Sem JavaScript, fica o tema claro (o app também não abre sem ele).
 
 ## Como rodar
 
@@ -72,7 +85,7 @@ npm run build             # tsc -b + build do Vite
 | **Lista antiga mantida com aviso quando a consulta falha** | A tela não fica vazia por causa de um 500. Uma faixa diz qual consulta falhou e de qual filtro e página são os dados exibidos, e oferece "Tentar de novo". A tabela fica marcada como desatualizada. |
 | **400 com a mensagem do servidor; 500 e rede com texto fixo** | O 400 explica o que corrigir (por exemplo, e-mail já cadastrado). A mensagem interna de um 500 não serve ao usuário. Os textos fixos não culpam o usuário e oferecem "Tentar de novo". Os campos nunca são apagados numa falha. |
 | **oxlint e TypeScript `strict`** | O oxlint é o linter que o template do Vite traz. Foi ativada só a regra `react/exhaustive-deps`, porque uma dependência esquecida no efeito da listagem faria a consulta usar parâmetros antigos. Sem `any`: o JSON da API é lido como `unknown` e verificado. |
-| **CSS Modules, sem biblioteca de UI** | Estilo ao lado de cada componente, sem dependência nova. Archivo e Inter permanecem locais. A reformulação visual incorpora dois símbolos oficiais extraídos do manual e temas por CSS, conforme o registro de alterações. |
+| **CSS Modules, sem biblioteca de UI** | Estilo ao lado de cada componente, sem dependência nova. Archivo e Inter permanecem locais. A reformulação visual incorpora dois símbolos oficiais extraídos do manual, conforme o registro de alterações. Os temas usam os mesmos tokens CSS, escolhidos pelo atributo `data-theme`. |
 
 ## Limitações conhecidas
 
@@ -103,13 +116,14 @@ npm run build             # tsc -b + build do Vite
 
 ## Testes
 
-`npm test`: 4 arquivos, 32 testes. Só o `fetch` é simulado, e só nos testes.
+`npm test`: 5 arquivos, 41 testes. Só o `fetch` é simulado, e só nos testes.
 
 | Arquivo | Cobre |
 |---|---|
 | `src/App.test.tsx` | concorrência pela tela inteira, com timers falsos: **(a)** resposta antiga que chega depois da nova não sobrescreve a tabela; **(b)** cliques rápidos no filtro geram uma chamada, com o último filtro. Também: trocar o filtro a partir da página 2 consulta a página 1; ao trocar de página, as linhas anteriores continuam na tela durante o carregamento; falha → faixa de aviso → "Tentar de novo" → a lista volta; o painel aberto por clique devolve o foco ao "+ Novo lead" ao fechar (com um substituto mínimo de `showModal()`/`close()`, só nesse teste) |
 | `src/components/LeadForm.test.tsx` | formulário + hook, sem o painel: erros só depois do primeiro envio e em tempo real; e-mail inválido barrado; 400 com a mensagem do servidor e sem "Tentar de novo"; 500 e rede com texto fixo e "Tentar de novo"; valores mantidos após falhas; sucesso com status "Novo"; dois envios seguidos geram uma chamada |
 | `src/utils/validation.test.ts` | regra de e-mail, campos vazios ou só com espaços, telefone incompleto |
+| `src/components/ThemeToggle.test.tsx` | tema: sem escolha salva segue o sistema (e a mudança dele); alterna `data-theme`, `color-scheme` e `aria-pressed`; salva e restaura a escolha, que passa a valer acima do sistema; storage indisponível sem erro; sem `matchMedia`, tema claro. O jsdom não tem `matchMedia`: cada teste usa um substituto mínimo. O script inline do `index.html` é executado a partir do texto do arquivo (mesma chave, escolha salva, sistema, storage indisponível). Isso prova a lógica dele, **não** a ordem de carregamento no navegador: a ausência de "piscada" fica para o teste manual |
 | `src/utils/phone.test.ts` | `formatPhone`: vazio, 10 e 11 dígitos, texto colado com letras e símbolos, mais de 11 dígitos |
 
 **Prova de que os testes detectam o bug.** Cada proteção foi removida temporariamente, o teste
@@ -195,6 +209,8 @@ Testado à mão pelo responsável, com a API no modo padrão (detalhes na §13 d
 - [x] redesenho visual (27/11/2026): paginação com largura conforme o conteúdo e opções do filtro
   com espaço estável para a marca "exibindo" e o ⚠; aparências clara e escura conferidas no Chromium (automático) e à mão no Safari pelo responsável
   (troca da aparência do sistema; sem faixa nem pulo no painel).
+- [ ] botão de tema: teste à mão no Safari (alternar, recarregar a página sem piscar, voltar a
+  seguir o sistema sem escolha salva, foco visível pelo teclado).
 
 Para forçar cenários, use as variáveis da API: `MIN_DELAY=300 MAX_DELAY=3000` para respostas fora
 de ordem e `FAIL_RATE=1` para falhas.

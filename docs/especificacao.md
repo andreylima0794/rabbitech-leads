@@ -1115,7 +1115,7 @@ do responsável em `src/App.test.tsx`, com um `fetch` simulado de 3 páginas que
 
 O responsável autorizou somente alterações visuais, mantendo as funcionalidades existentes.
 A implementação acrescenta identificação estática da marca, símbolos oficiais como decoração,
-cores para os dois temas por CSS e refinamentos de espaçamento, bordas, sombras e componentes.
+cores para os dois temas (então só por CSS; ver §21) e refinamentos de espaçamento, bordas, sombras e componentes.
 Os estados de feedback e todas as regras anteriores permanecem. A reserva de espaço da barra
 de rolagem trata exclusivamente a estabilidade visual da página ao abrir o painel.
 
@@ -1123,3 +1123,56 @@ O inventário completo de arquivos, os motivos, as comparações e as verificaç
 [Registro de alterações visuais](Registro_alteracoes_visuais_RabbITech.docx). Esse registro
 atualiza a apresentação visual descrita nas seções anteriores, sem mudar o contrato da API
 ou as decisões funcionais.
+
+
+## 21 Botão de tema claro/escuro (pedido do responsável, depois do redesenho)
+
+Funcionalidade nova, pedida pelo responsável depois do redesenho (§20). Até aqui, o tema seguia só
+`prefers-color-scheme`, por CSS. A partir desta seção, o tema é escolhido por JavaScript.
+
+### 21.1 Comportamento
+
+- Botão no canto superior direito do cabeçalho. Alterna entre claro e escuro.
+- **Sem escolha salva, segue o sistema**, inclusive quando a preferência muda com a página aberta
+  (listener do `matchMedia`). Depois de um clique, vale a escolha, e o sistema deixa de mandar.
+- A escolha fica no `localStorage`, chave `rabbitech-theme`. Leitura e gravação em try/catch: se o
+  storage falhar, a página funciona e o botão alterna, só não lembra a escolha na próxima visita.
+- O tema é o atributo `data-theme="light|dark"` do `<html>`, com `color-scheme` igual (estilo
+  inline), para os controles nativos e a barra de rolagem acompanharem o tema.
+
+### 21.2 Sem piscar
+
+Um script inline no `<head>` do `index.html` roda antes do React: lê a escolha salva (ou, sem ela,
+o `matchMedia`) e aplica `data-theme` e `color-scheme`. Depois disso, o `ThemeToggle` só aplica as
+trocas. O script repete a chave do storage; um teste confere que ela é a mesma de
+`src/utils/theme.ts`.
+
+### 21.3 CSS
+
+O bloco escuro do `global.css` saiu de `@media (prefers-color-scheme: dark) { :root { … } }` e foi
+para `:root[data-theme='dark'] { … }`, com uma cópia só dos tokens. O grep confirmou que
+`prefers-color-scheme` não aparecia em outro CSS. Sem JavaScript, fica o tema claro (o app React
+também não abre sem JavaScript).
+
+### 21.4 Acessibilidade
+
+`<button>` com `aria-label="Tema escuro"` e `aria-pressed` (pressionado = escuro ativo). Ícone de
+sol ou lua com `aria-hidden`. Alvo de 40 × 40 px e foco visível com o `--focus-ring`.
+
+### 21.5 Arquivos
+
+Novos: `src/components/ThemeToggle.tsx`, `ThemeToggle.module.css`, `ThemeToggle.test.tsx` e
+`src/utils/theme.ts`. Alterados: `index.html` (script), `src/styles/global.css` (seletor do tema
+escuro), `src/App.tsx` e `App.module.css` (um espaço no cabeçalho). Hooks, serviço, formulário,
+painel, filtro e paginação não foram tocados.
+
+### 21.6 Testes e limitações
+
+- `ThemeToggle.test.tsx`, 9 testes: segue o sistema e a mudança dele; alterna o atributo, o
+  `color-scheme` e o `aria-pressed`; salva e restaura a escolha; storage indisponível; sem
+  `matchMedia`; e o script inline (mesma chave, escolha salva, sistema, storage indisponível).
+- O teste do storage indisponível foi visto falhando ao tirar o try/catch da leitura.
+- **Limitação:** o jsdom não tem `matchMedia`, então os testes usam um substituto mínimo. O
+  script inline é executado a partir do texto do `index.html`: isso prova a lógica dele, não a
+  ordem de carregamento no navegador real. A ausência de "piscada" fica para o teste manual no
+  Safari, ainda pendente.
