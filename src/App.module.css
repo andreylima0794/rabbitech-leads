@@ -54,6 +54,10 @@
   line-height: 24px;
 }
 
+.headerActions {
+  margin-left: auto;
+}
+
 .pageHeader {
   display: flex;
   flex-wrap: wrap;

@@ -1,5 +1,5 @@
 /*
- * Aparência RabbITech. Temas exclusivamente em CSS, pela preferência do sistema.
+ * Aparência RabbITech. O tema vem do atributo data-theme do <html> (§21).
  * As fontes locais e as cores semânticas de feedback existentes são preservadas.
  */
 
@@ -81,42 +81,44 @@
   --watermark-opacity: 0.22;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --color-page: #0a0b13;
-    --color-surface: #151923;
-    --color-surface-muted: #1e2530;
-    --color-surface-hover: #1a202b;
-    --color-surface-input: #10141d;
-    --color-text: #e8ebef;
-    --color-text-muted: #acb6c3;
-    --color-border: #353e4b;
-    --color-border-strong: #788697;
-    --color-action: #d9d9d9;
-    --color-action-hover: #f1f3f5;
-    --color-on-action: #0a0b13;
-    --color-badge-outline: #b5c0ce;
-    --color-badge-soft: #394452;
-    --color-badge-soft-text: #f1f4f8;
-    --color-badge-solid: #d9d9d9;
-    --color-badge-solid-text: #0a0b13;
-    --color-skeleton: #242c39;
-    --color-skeleton-highlight: #354050;
-    --color-focus: #b7c5da;
-    --color-danger: #ffb4ab;
-    --color-danger-bg: #301d24;
-    --color-success: #8fd6b1;
-    --color-success-bg: #132b24;
-    --color-warning: #f1c16b;
-    --color-warning-bg: #302716;
-    --color-on-feedback: #0a0b13;
-    --shadow-card: 0 1px 3px rgb(0 0 0 / 16%);
-    --shadow-panel: -12px 0 40px rgb(0 0 0 / 35%);
-    --shadow-dialog: 0 20px 60px rgb(0 0 0 / 45%);
-    --brand-symbol: url('../assets/brand/rabbitech-silver.png');
-    --watermark-opacity: 0.13;
-  }
+/*
+ * Tema escuro: o atributo é aplicado pelo script inline do index.html (escolha
+ * salva ou, sem ela, prefers-color-scheme) e trocado pelo ThemeToggle (§21).
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-page: #0a0b13;
+  --color-surface: #151923;
+  --color-surface-muted: #1e2530;
+  --color-surface-hover: #1a202b;
+  --color-surface-input: #10141d;
+  --color-text: #e8ebef;
+  --color-text-muted: #acb6c3;
+  --color-border: #353e4b;
+  --color-border-strong: #788697;
+  --color-action: #d9d9d9;
+  --color-action-hover: #f1f3f5;
+  --color-on-action: #0a0b13;
+  --color-badge-outline: #b5c0ce;
+  --color-badge-soft: #394452;
+  --color-badge-soft-text: #f1f4f8;
+  --color-badge-solid: #d9d9d9;
+  --color-badge-solid-text: #0a0b13;
+  --color-skeleton: #242c39;
+  --color-skeleton-highlight: #354050;
+  --color-focus: #b7c5da;
+  --color-danger: #ffb4ab;
+  --color-danger-bg: #301d24;
+  --color-success: #8fd6b1;
+  --color-success-bg: #132b24;
+  --color-warning: #f1c16b;
+  --color-warning-bg: #302716;
+  --color-on-feedback: #0a0b13;
+  --shadow-card: 0 1px 3px rgb(0 0 0 / 16%);
+  --shadow-panel: -12px 0 40px rgb(0 0 0 / 35%);
+  --shadow-dialog: 0 20px 60px rgb(0 0 0 / 45%);
+  --brand-symbol: url('../assets/brand/rabbitech-silver.png');
+  --watermark-opacity: 0.13;
 }
 
 *,

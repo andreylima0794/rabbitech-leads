@@ -7,6 +7,7 @@ import { ListNotice } from './components/ListNotice'
 import { Pagination } from './components/Pagination'
 import { SidePanel } from './components/SidePanel'
 import { StatusFilter } from './components/StatusFilter'
+import { ThemeToggle } from './components/ThemeToggle'
 import { SUCCESS_MESSAGE_MS } from './config'
 import { useLeadForm } from './hooks/useLeadForm'
 import { useLeadsQuery } from './hooks/useLeadsQuery'
@@ -120,6 +121,9 @@ function App() {
             <span className={styles.brandName}>RabbITech</span>
           </span>
           <span className={styles.brandTitle}>Gestão de clientes</span>
+          <div className={styles.headerActions}>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
