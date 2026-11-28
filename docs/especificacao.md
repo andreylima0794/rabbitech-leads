@@ -741,7 +741,7 @@ Correções descobertas no meio do caminho ganham commits `fix:` próprios.
 | Q1 | Archivo + Inter em `.woff2` no repositório (`src/assets/fonts/<fonte>/`), cada uma com o seu `OFL.txt`. |
 | Q2 | Cores de feedback aprovadas. Etiquetas de status nos tons da marca, com o texto sempre visível (a cor não carrega o significado sozinha). |
 | Q3 | Confirmação de descarte em um segundo `<dialog>`, com foco inicial em "Não" e Esc = "Não". Fechamento bloqueado durante a mensagem de sucesso. Definição de "tem dados digitados" conforme a §8.4. |
-| Q4 | Cabeçalho "Gestão de clientes", sem o nome da marca. |
+| Q4 | Cabeçalho "Gestão de clientes", sem o nome da marca. **Nota:** no redesenho de 27/11/2026 (§20), o cabeçalho passou a mostrar o símbolo e o nome "RabbITech" antes de "Gestão de clientes", a pedido do responsável. |
 | Q5 | README da API copiado para `docs/api/README.md`. O `README.md` da raiz não é versionado até ser substituído pelo README do projeto. O zip do desafio permanece intacto e fora do versionamento. |
 | Q6 | `Teste_Semana2_web.pdf` no `.gitignore`. |
 | Q7 | Primeiro, verificar o suporte do jsdom a `<dialog>`. Os testes de validação e cadastro rodam no formulário sem o `<dialog>`, o substituto de teste fica mínimo e o comportamento real fica no roteiro manual. |

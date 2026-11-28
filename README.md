@@ -7,6 +7,17 @@ modo padrão, que demora de 300 a 800 ms e falha com 500 em cerca de 10% das cha
 Stack: React 19, Vite 8, TypeScript 7 (`strict`), CSS Modules, Vitest + Testing Library. Não há
 biblioteca de runtime além de React e React DOM.
 
+Dependências de teste (só `devDependencies`; ver especificação, §3):
+
+- `vitest`: roda os testes sobre o próprio Vite, com o mesmo `vite.config.ts`, TS e CSS Modules;
+- `@testing-library/react`: renderiza os componentes e interage com eles como o usuário;
+- `@testing-library/dom`: dependência obrigatória (peer) da anterior, com as consultas por papel e
+  por rótulo;
+- `@testing-library/user-event`: simula digitação, cliques e teclas de forma realista;
+- `@testing-library/jest-dom`: asserções de DOM, como `toBeInTheDocument`, `toHaveFocus` e
+  `toHaveValue`;
+- `jsdom`: o DOM simulado em que os testes rodam.
+
 Documentos:
 
 - [`docs/Registro_alteracoes_visuais_RabbITech.docx`](docs/Registro_alteracoes_visuais_RabbITech.docx):
@@ -127,6 +138,12 @@ flowchart TD
   foi alterado.
 - **Foco depois de um "Tentar de novo" da listagem que dá certo:** a faixa sai da tela junto com o
   botão que tinha o foco, e o foco do teclado volta ao `body`. Não foi tratado.
+- **Comportamentos da API fora do README dela:** o front depende de dois comportamentos que o
+  `docs/api/README.md` não documenta. Ambos foram verificados por HTTP e estão na especificação:
+  - **CORS:** a chamada direta de `http://localhost:5173` funciona, porque a API responde com
+    `Access-Control-Allow-Origin: *` e aceita o preflight do `POST` (especificação, §2);
+  - **status omitido lista todos:** "Todos" consulta sem o parâmetro `status`, e a API devolve a
+    base inteira (`total` 42; especificação, §2 e §9).
 - **Lista antiga na tela:** quando a consulta falha, a tabela continua mostrando os dados da última
   consulta que deu certo, com aviso e marcação de desatualizada.
 - **`<dialog>` fora dos testes automatizados:** o jsdom não implementa `showModal()`/`close()`.

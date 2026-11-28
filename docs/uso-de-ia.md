@@ -226,6 +226,11 @@ corrigiu**, com o motivo. Só entram decisões que realmente aconteceram.
   filtros, paginação e fluxos de foco/descarte/cadastro permanecem como recebidos.
 - **Registro e evidências:** [Registro de alterações visuais](Registro_alteracoes_visuais_RabbITech.docx).
   O documento distingue verificações realizadas de limitações e observações fora do escopo.
+- **Commit e atribuição:** o commit `6786510` (`style: apply RabbITech visual redesign`) aplica o
+  CSS e a identidade da marca produzidos no ChatGPT e revisados pelo responsável. O Claude Code
+  conferiu, aplicou e commitou esses arquivos, por isso o commit leva o trailer
+  `Co-Authored-By: Claude Opus 5.5`. O trailer registra quem fez o commit, não quem escreveu o
+  CSS. O histórico do git não foi reescrito.
 
 ## Botão de tema claro/escuro (27/11/2026)
 
