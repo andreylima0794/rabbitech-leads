@@ -822,8 +822,9 @@ Feito pelo responsável, no navegador, com a API rodando via `node src/server.js
   início).
 - [x] **Defeito (§13.9), corrigido e testado à mão:** aberto com o clique do mouse, o foco não
   voltava ao botão. Depois da correção, o foco volta em todos os modos de fechar (§13.9).
-- [ ] **Não informado:** foco inicial em "Não" no aviso de descarte; clique fora sem dados (fecha
-  direto); arrastar uma seleção de dentro para fora (não fecha).
+- [x] Foco inicial em "Não" ao abrir o aviso de descarte (testado à mão no Safari, 27/11/2026).
+- [ ] **Não informado:** clique fora sem dados (fecha direto); arrastar uma seleção de dentro para
+  fora (não fecha).
 
 ### 13.5 Redesenho: botões de navegação esticam
 
@@ -1175,4 +1176,13 @@ painel, filtro e paginação não foram tocados.
 - **Limitação:** o jsdom não tem `matchMedia`, então os testes usam um substituto mínimo. O
   script inline é executado a partir do texto do `index.html`: isso prova a lógica dele, não a
   ordem de carregamento no navegador real. A ausência de "piscada" fica para o teste manual no
-  Safari, ainda pendente.
+  Safari.
+
+### 21.7 Teste manual (Safari, 27/11/2026, pelo responsável)
+
+- [x] O botão alterna o tema.
+- [x] A escolha continua ao recarregar, e a tela não pisca.
+- [x] O foco aparece com Option+Tab, e o Enter alterna.
+- [x] A escolha manual não muda quando o sistema muda.
+- [x] Filtro, paginação, painel e cadastro seguem ok nos dois temas.
+- [ ] **Não informado:** voltar a seguir o sistema depois de apagar a escolha salva.

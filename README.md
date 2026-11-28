@@ -191,6 +191,7 @@ Testado à mão pelo responsável, com a API no modo padrão (detalhes na §13 d
     Esc de novo abre o aviso outra vez; o painel nunca fecha sem concordância; Esc dentro do aviso
     equivale a "Não";
   - clicar fora com dados digitados mostra a confirmação de descarte;
+  - ao abrir a confirmação de descarte, o foco inicial está em "Não";
   - rolagem: a página atrás nunca anda; só o formulário rola;
   - teclado (Safari): o Tab normal só passa por campos de texto e pela barra de endereço (o Safari
     pula botões por padrão); com Option+Tab, o foco chega ao "+ Novo lead", e o Enter abre o painel
@@ -209,8 +210,10 @@ Testado à mão pelo responsável, com a API no modo padrão (detalhes na §13 d
 - [x] redesenho visual (27/11/2026): paginação com largura conforme o conteúdo e opções do filtro
   com espaço estável para a marca "exibindo" e o ⚠; aparências clara e escura conferidas no Chromium (automático) e à mão no Safari pelo responsável
   (troca da aparência do sistema; sem faixa nem pulo no painel).
-- [ ] botão de tema: teste à mão no Safari (alternar, recarregar a página sem piscar, voltar a
-  seguir o sistema sem escolha salva, foco visível pelo teclado).
+- [x] botão de tema (27/11/2026), à mão no Safari pelo responsável: alterna o tema; a escolha
+  continua ao recarregar e a tela não pisca; o foco aparece com Option+Tab e o Enter alterna; a
+  escolha manual não muda quando o sistema muda; filtro, paginação, painel e cadastro seguem ok nos
+  dois temas. Não informado: voltar a seguir o sistema depois de apagar a escolha salva.
 
 Para forçar cenários, use as variáveis da API: `MIN_DELAY=300 MAX_DELAY=3000` para respostas fora
 de ordem e `FAIL_RATE=1` para falhas.
