@@ -1186,3 +1186,35 @@ painel, filtro e paginação não foram tocados.
 - [x] A escolha manual não muda quando o sistema muda.
 - [x] Filtro, paginação, painel e cadastro seguem ok nos dois temas.
 - [ ] **Não informado:** voltar a seguir o sistema depois de apagar a escolha salva.
+
+
+## 22 Setas na confirmação de descarte (pedido do responsável)
+
+Melhoria de teclado pedida pelo responsável, depois do botão de tema (§21).
+
+### 22.1 Comportamento
+
+- ← e → movem o foco entre "Não" (à esquerda) e "Sim" (à direita), com `preventDefault`.
+- **Nas pontas, nada muda** (decisão do responsável): → em "Sim" e ← em "Não" não fazem nada.
+- O Enter ativa o botão focado: é o comportamento nativo do `<button>`, sem código novo.
+- **Não mudam:** foco inicial em "Não"; Esc equivale a "Não"; clique fora não faz nada; o foco
+  volta ao painel ao fechar; o `keydown` continua sem propagar para o painel; o Tab continua preso
+  na confirmação.
+
+### 22.2 Arquivos
+
+`src/components/ConfirmDialog.tsx`: uma ref para o botão "Sim" e o caso das setas no `onKeyDown`
+que já tratava Esc e Tab. Teste novo: `src/components/ConfirmDialog.test.tsx`.
+
+### 22.3 Testes
+
+- 4 testes, com o mesmo substituto mínimo de `showModal()`/`close()` do teste de foco do painel
+  (§19), só nesse arquivo: setas e pontas; Enter em "Sim" depois de → (e o foco volta a quem
+  abriu); Enter no foco inicial ativa "Não"; Esc equivale a "Não" mesmo com o foco em "Sim".
+- **Visto falhando antes da implementação:** os 2 testes das setas falharam com o código anterior
+  (o foco não saía de "Não"); os outros 2 passaram, porque cobrem regras que já existiam.
+- Depois da implementação: tsc, lint, 45 testes e build passaram.
+
+### 22.4 Teste manual
+
+- [ ] Safari, pelo responsável: pendente.

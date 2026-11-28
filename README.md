@@ -44,6 +44,13 @@ inalterados. O documento de alterações registra as diferenças e os limites da
   renderização**, para não piscar. O CSS dos temas responde a `:root[data-theme='dark']`, com uma
   cópia só dos tokens. Sem JavaScript, fica o tema claro (o app também não abre sem ele).
 
+## Setas na confirmação de descarte (pedido pelo responsável)
+
+Na confirmação de descarte, ← e → movem o foco entre "Não" e "Sim". Nas pontas, nada muda: → em
+"Sim" e ← em "Não" não fazem nada. O Enter ativa o botão focado (comportamento nativo). O foco
+inicial continua em "Não", o Esc equivale a "Não", o clique fora não faz nada e o foco volta ao
+painel ao fechar.
+
 ## Como rodar
 
 Requisito: **Node 22** (há um `.nvmrc`).
@@ -116,7 +123,7 @@ npm run build             # tsc -b + build do Vite
 
 ## Testes
 
-`npm test`: 5 arquivos, 41 testes. Só o `fetch` é simulado, e só nos testes.
+`npm test`: 6 arquivos, 45 testes. Só o `fetch` é simulado, e só nos testes.
 
 | Arquivo | Cobre |
 |---|---|
@@ -124,6 +131,7 @@ npm run build             # tsc -b + build do Vite
 | `src/components/LeadForm.test.tsx` | formulário + hook, sem o painel: erros só depois do primeiro envio e em tempo real; e-mail inválido barrado; 400 com a mensagem do servidor e sem "Tentar de novo"; 500 e rede com texto fixo e "Tentar de novo"; valores mantidos após falhas; sucesso com status "Novo"; dois envios seguidos geram uma chamada |
 | `src/utils/validation.test.ts` | regra de e-mail, campos vazios ou só com espaços, telefone incompleto |
 | `src/components/ThemeToggle.test.tsx` | tema: sem escolha salva segue o sistema (e a mudança dele); alterna `data-theme`, `color-scheme` e `aria-pressed`; salva e restaura a escolha, que passa a valer acima do sistema; storage indisponível sem erro; sem `matchMedia`, tema claro. O jsdom não tem `matchMedia`: cada teste usa um substituto mínimo. O script inline do `index.html` é executado a partir do texto do arquivo (mesma chave, escolha salva, sistema, storage indisponível). Isso prova a lógica dele, **não** a ordem de carregamento no navegador: a ausência de "piscada" fica para o teste manual |
+| `src/components/ConfirmDialog.test.tsx` | teclado na confirmação de descarte: foco inicial em "Não"; → vai para "Sim" e ← volta para "Não", sem dar a volta nas pontas; Enter ativa o botão focado; Esc equivale a "Não"; o foco volta a quem abriu (com o mesmo substituto mínimo de `showModal()`/`close()` do teste do painel) |
 | `src/utils/phone.test.ts` | `formatPhone`: vazio, 10 e 11 dígitos, texto colado com letras e símbolos, mais de 11 dígitos |
 
 **Prova de que os testes detectam o bug.** Cada proteção foi removida temporariamente, o teste
@@ -214,6 +222,7 @@ Testado à mão pelo responsável, com a API no modo padrão (detalhes na §13 d
   continua ao recarregar e a tela não pisca; o foco aparece com Option+Tab e o Enter alterna; a
   escolha manual não muda quando o sistema muda; filtro, paginação, painel e cadastro seguem ok nos
   dois temas. Não informado: voltar a seguir o sistema depois de apagar a escolha salva.
+- [ ] setas na confirmação de descarte: teste à mão no Safari.
 
 Para forçar cenários, use as variáveis da API: `MIN_DELAY=300 MAX_DELAY=3000` para respostas fora
 de ordem e `FAIL_RATE=1` para falhas.

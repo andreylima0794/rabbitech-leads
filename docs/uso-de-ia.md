@@ -244,3 +244,12 @@ corrigiu**, com o motivo. Só entram decisões que realmente aconteceram.
 - **Limitação dos testes:** o jsdom não tem `matchMedia`; os testes usam um substituto mínimo. O
   script inline é executado a partir do texto do `index.html`, o que prova a lógica, mas não a
   ordem de carregamento no navegador real. A ausência de "piscada" depende do teste manual.
+
+## Setas na confirmação de descarte (27/11/2026)
+
+- **Pedido do responsável:** ← e → movem o foco entre "Não" e "Sim", o Enter ativa o botão
+  focado, e as regras de foco inicial, Esc, clique fora e devolução do foco não mudam.
+- **Decisão do responsável na proposta da IA:** a IA perguntou se as setas davam a volta nas
+  pontas. O responsável decidiu que não: → em "Sim" e ← em "Não" não fazem nada.
+- **Feito pela IA:** o teste antes da implementação (os 2 testes das setas falharam com o código
+  anterior) e a implementação no `ConfirmDialog` (especificação, §22).
