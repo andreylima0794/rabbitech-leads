@@ -1215,6 +1215,12 @@ que já tratava Esc e Tab. Teste novo: `src/components/ConfirmDialog.test.tsx`.
   (o foco não saía de "Não"); os outros 2 passaram, porque cobrem regras que já existiam.
 - Depois da implementação: tsc, lint, 45 testes e build passaram.
 
-### 22.4 Teste manual
+### 22.4 Teste manual (Safari, 27/11/2026, pelo responsável)
 
-- [ ] Safari, pelo responsável: pendente.
+- [x] O foco inicial está em "Não".
+- [x] ← e → mudam o botão marcado entre "Não" e "Sim"; nas pontas, a seta repetida não muda nada.
+- [x] O Enter ativa o botão marcado.
+- [x] Esc na confirmação equivale a "Não": a confirmação fecha e o painel continua aberto.
+- [x] Clique fora da confirmação não faz nada.
+- [x] Depois de "Sim", o painel fecha, os dados são descartados e o foco volta ao "+ Novo lead"
+  (o Enter reabre o painel vazio).

@@ -222,7 +222,12 @@ Testado à mão pelo responsável, com a API no modo padrão (detalhes na §13 d
   continua ao recarregar e a tela não pisca; o foco aparece com Option+Tab e o Enter alterna; a
   escolha manual não muda quando o sistema muda; filtro, paginação, painel e cadastro seguem ok nos
   dois temas. Não informado: voltar a seguir o sistema depois de apagar a escolha salva.
-- [ ] setas na confirmação de descarte: teste à mão no Safari.
+- [x] setas na confirmação de descarte (27/11/2026), à mão no Safari pelo responsável: o foco
+  inicial está em "Não"; ← e → mudam o botão marcado entre "Não" e "Sim", e nas pontas a seta
+  repetida não muda nada; o Enter ativa o botão marcado; Esc na confirmação equivale a "Não" (a
+  confirmação fecha e o painel continua aberto); clique fora da confirmação não faz nada; depois
+  de "Sim", o painel fecha, os dados são descartados e o foco volta ao "+ Novo lead" (o Enter
+  reabre o painel vazio).
 
 Para forçar cenários, use as variáveis da API: `MIN_DELAY=300 MAX_DELAY=3000` para respostas fora
 de ordem e `FAIL_RATE=1` para falhas.
