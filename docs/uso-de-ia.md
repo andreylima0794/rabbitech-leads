@@ -2,7 +2,8 @@
 
 Ferramentas e apoios usados no trabalho:
 
-- **Claude Code** (modelo Claude Opus 5.5): assistente no terminal, que escreveu o código e os documentos deste repositório.
+- **Claude Code** (modelo Claude Opus 5.5): assistente no terminal, que escreveu o código funcional, os testes e os documentos deste repositório.
+- **ChatGPT:** reformulação visual (CSS e identidade da marca), revisada pelo responsável.
 - **Claude no chat:** colega de engenharia para discutir opções (flag de ignorar + debounce, `response.ok`, a API aceitar um status só). Leu e rodou o código da API fora do projeto; o Claude Code não teve acesso a ele.
 - **GPT e um amigo desenvolvedor:** revisão crítica das decisões (README copiado, mensagem fixa no 500, e-mail permissivo e manter a lista antiga quando a consulta falha).
 
@@ -158,6 +159,9 @@ corrigiu**, com o motivo. Só entram decisões que realmente aconteceram.
   - Uma tentativa de compensar com `right` negativo não funcionou, porque o navegador recorta
     essa faixa.
   - A regra foi removida (detalhes na especificação, §15).
+  - **Atualização (redesenho de 27/11/2026):** a regra voltou, com a faixa pintada na cor do
+    painel e o painel avançando sobre ela. Testado à mão pelo responsável no Safari: sem faixa
+    nem pulo no painel.
 - **Limitação da ferramenta de teste:**
   - A captura fora da tela não avança animações CSS. Na primeira medição, o painel parecia
     deslocado (`x=1265`).
@@ -204,3 +208,20 @@ corrigiu**, com o motivo. Só entram decisões que realmente aconteceram.
 - **Correção:** proposta pela IA e aprovada pelo responsável. O painel passou a receber a referência
   do botão que o abriu (`returnFocusRef`). Um teste automático foi escrito antes da correção, falhou
   com o código anterior e passou com a correção (especificação, §19).
+
+
+## Reformulação somente visual com ChatGPT em 27 de novembro de 2026
+
+- **Escopo definido pelo responsável:** alterar apenas aparência e registrar todas as mudanças
+  em um documento. Nenhuma funcionalidade deve ser acrescentada, removida ou modificada.
+- **Uso de IA:** leitura do frontend e do manual, extração fiel dos símbolos oficiais, proposta
+  e aplicação de estilos, revisão do diff e preparação do registro de alterações visuais.
+- **Correção solicitada pelo responsável:** os primeiros conceitos do painel comprimiam a
+  tabela. Essa representação foi recusada e corrigida: o painel cobre a página sem deslocar
+  ou redimensionar a tabela. O frontend já usava o diálogo modal correto, que foi preservado.
+- **Limite aplicado:** o seletor de tema aparecia nos conceitos, mas não existe no frontend.
+  Não foi acrescentado. Os dois temas são tratados apenas por CSS e preferência do sistema.
+- **Preservações:** dependências, fontes locais, hooks, API, validações, máscara, mensagens,
+  filtros, paginação e fluxos de foco/descarte/cadastro permanecem como recebidos.
+- **Registro e evidências:** [Registro de alterações visuais](Registro_alteracoes_visuais_RabbITech.docx).
+  O documento distingue verificações realizadas de limitações e observações fora do escopo.

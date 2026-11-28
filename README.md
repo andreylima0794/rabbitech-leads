@@ -9,11 +9,27 @@ biblioteca de runtime além de React e React DOM.
 
 Documentos:
 
+- [`docs/Registro_alteracoes_visuais_RabbITech.docx`](docs/Registro_alteracoes_visuais_RabbITech.docx):
+  registro completo da reformulação visual, com antes/depois, arquivos alterados e verificações;
 - [`docs/especificacao.md`](docs/especificacao.md): especificação, decisões e registro de cada
   etapa;
 - [`docs/uso-de-ia.md`](docs/uso-de-ia.md): uso de IA e sugestões recusadas ou corrigidas;
 - [`docs/api/README.md`](docs/api/README.md): cópia do README da API, a única referência usada
   para o contrato.
+
+## Reformulação visual de 27 de novembro de 2026
+
+A atualização é restrita à aparência: identidade no cabeçalho, marca-d'água, espaçamentos,
+superfícies, componentes e estilos dos estados já existentes. O painel continua sobreposto à
+listagem, com desfoque; a tabela mantém sua posição e largura quando ele abre.
+
+Os temas claro e escuro acompanham a preferência do sistema por CSS (`prefers-color-scheme`).
+Não foi acrescentado seletor, estado React ou armazenamento de preferência. As fontes locais
+Archivo e Inter foram mantidas. Os dois símbolos em `src/assets/brand/` foram extraídos
+diretamente do manual, preservando a transparência original.
+
+Hooks, API, validações, filtros, paginação, mensagens, foco e fluxo de cadastro permanecem
+inalterados. O documento de alterações registra as diferenças e os limites da verificação.
 
 ## Como rodar
 
@@ -56,7 +72,7 @@ npm run build             # tsc -b + build do Vite
 | **Lista antiga mantida com aviso quando a consulta falha** | A tela não fica vazia por causa de um 500. Uma faixa diz qual consulta falhou e de qual filtro e página são os dados exibidos, e oferece "Tentar de novo". A tabela fica marcada como desatualizada. |
 | **400 com a mensagem do servidor; 500 e rede com texto fixo** | O 400 explica o que corrigir (por exemplo, e-mail já cadastrado). A mensagem interna de um 500 não serve ao usuário. Os textos fixos não culpam o usuário e oferecem "Tentar de novo". Os campos nunca são apagados numa falha. |
 | **oxlint e TypeScript `strict`** | O oxlint é o linter que o template do Vite traz. Foi ativada só a regra `react/exhaustive-deps`, porque uma dependência esquecida no efeito da listagem faria a consulta usar parâmetros antigos. Sem `any`: o JSON da API é lido como `unknown` e verificado. |
-| **CSS Modules, sem biblioteca de UI** | Estilo ao lado de cada componente, sem dependência nova. Cores e tipografia vêm do manual da marca (fontes livres Archivo e Inter no repositório). O logo e as imagens da marca **não** foram copiados. |
+| **CSS Modules, sem biblioteca de UI** | Estilo ao lado de cada componente, sem dependência nova. Archivo e Inter permanecem locais. A reformulação visual incorpora dois símbolos oficiais extraídos do manual e temas por CSS, conforme o registro de alterações. |
 
 ## Limitações conhecidas
 
@@ -173,11 +189,12 @@ Testado à mão pelo responsável, com a API no modo padrão (detalhes na §13 d
     dados digitados) e pelo fechamento automático depois de um cadastro com sucesso. Em todos, o
     Enter reabriu o painel, porque o foco voltou ao botão.
 
-**Pendente:**
+**Acompanhamento:**
 
 - [ ] foco do teclado depois do "Tentar de novo" da listagem (limitação conhecida, ver acima);
-- [ ] redesenho visual: botões de navegação que esticam e filtro que muda de largura com a marca
-  "exibindo" ou o ⚠.
+- [x] redesenho visual (27/11/2026): paginação com largura conforme o conteúdo e opções do filtro
+  com espaço estável para a marca "exibindo" e o ⚠; aparências clara e escura conferidas no Chromium (automático) e à mão no Safari pelo responsável
+  (troca da aparência do sistema; sem faixa nem pulo no painel).
 
 Para forçar cenários, use as variáveis da API: `MIN_DELAY=300 MAX_DELAY=3000` para respostas fora
 de ordem e `FAIL_RATE=1` para falhas.
@@ -186,8 +203,9 @@ de ordem e `FAIL_RATE=1` para falhas.
 
 | Ferramenta | O que fez |
 |---|---|
-| **Claude Code** (Claude Opus 5.5) | Escreveu o código, os testes e os documentos deste repositório, uma etapa por vez, com aprovação do responsável a cada etapa. |
+| **Claude Code** (Claude Opus 5.5) | Escreveu o código funcional, os testes e os documentos deste repositório, uma etapa por vez, com aprovação do responsável a cada etapa. |
 | **Claude no chat** | Colega de engenharia para discutir opções: flag de ignorar + debounce, `response.ok`, a API aceitar um status só. |
+| **ChatGPT** | Reformulação visual: CSS e identidade da marca, revisada pelo responsável. |
 | **GPT e um amigo desenvolvedor** | Revisão crítica das decisões: README da API copiado, mensagem fixa no 500, e-mail permissivo e manter a lista antiga quando a consulta falha. |
 
 **Isolamento da API.** O Claude Code leu só o README da API e falou com ela só por HTTP. Ele não

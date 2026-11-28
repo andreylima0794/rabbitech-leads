@@ -132,8 +132,12 @@ fontes) será adicionada sem aprovação.
 
 ## 4. Identidade visual (`Manual de Marca - RabbITech.pdf`)
 
-A partir do manual, são usadas **apenas cores e tipografia**. O logotipo e as imagens **não** são
-copiados para o repositório, e o PDF fica no `.gitignore`.
+Na implementação inicial, foram usadas apenas cores e tipografia, sem copiar logotipo ou
+imagens. Na reformulação visual de 27/11/2026, o responsável solicitou expressamente o uso
+do símbolo e da marca-d'água. Essa decisão visual substitui a restrição inicial: dois símbolos
+oficiais, com transparência, passam a integrar `src/assets/brand/`. O PDF continua no `.gitignore`.
+As demais decisões históricas abaixo são mantidas como registro. A descrição atual dos temas,
+estilos e verificações está em [Registro de alterações visuais](Registro_alteracoes_visuais_RabbITech.docx).
 
 ### 4.1 Paleta extraída
 
@@ -907,6 +911,10 @@ Feito pelo responsável, no navegador, com a API rodando via `node src/server.js
   `scrollbar-gutter: stable`, porque a faixa reservada fica visível ao lado do painel. Com barra
   de rolagem clássica (Windows), a página desloca cerca de 15 px atrás do fundo desfocado; com
   barra sobreposta (macOS, celular), não há deslocamento.
+  - **Atualização (redesenho de 27/11/2026, §20):** a regra voltou. A faixa reservada agora recebe
+    a cor do painel (e o escurecimento na confirmação), e o painel avança sobre ela
+    (`right: calc(100% - 100vw)`). Testado à mão pelo responsável no Safari: sem faixa nem pulo
+    no painel.
 - **Clique fora:** só fecha se o `pointerdown` e o `click` acontecerem no fundo. Assim, arrastar uma
   seleção de texto de dentro para fora não fecha o painel. Na confirmação, o clique fora não faz
   nada.
@@ -1101,3 +1109,17 @@ do responsável em `src/App.test.tsx`, com um `fetch` simulado de 3 páginas que
 - **Teste à mão do responsável, no Safari, depois da correção:** painel aberto com o clique do
   mouse e fechado de todos os modos: pelo X, por Cancelar, por clique fora, pelo Esc, por "Sim" no aviso de descarte (com dados digitados) e pelo fechamento automático depois de um cadastro com sucesso. Em todos, o Enter reabriu o painel: o foco
   voltou ao botão.
+
+
+## 20 Atualização de aparência em 27 de novembro de 2026
+
+O responsável autorizou somente alterações visuais, mantendo as funcionalidades existentes.
+A implementação acrescenta identificação estática da marca, símbolos oficiais como decoração,
+cores para os dois temas por CSS e refinamentos de espaçamento, bordas, sombras e componentes.
+Os estados de feedback e todas as regras anteriores permanecem. A reserva de espaço da barra
+de rolagem trata exclusivamente a estabilidade visual da página ao abrir o painel.
+
+O inventário completo de arquivos, os motivos, as comparações e as verificações estão no
+[Registro de alterações visuais](Registro_alteracoes_visuais_RabbITech.docx). Esse registro
+atualiza a apresentação visual descrita nas seções anteriores, sem mudar o contrato da API
+ou as decisões funcionais.
