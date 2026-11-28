@@ -17,6 +17,37 @@ Documentos:
 - [`docs/api/README.md`](docs/api/README.md): cópia do README da API, a única referência usada
   para o contrato.
 
+## Como rodar
+
+Requisito: **Node 22** (há um `.nvmrc`).
+
+**Terminal 1: API**, na pasta da RabbITech API (fora deste repositório), no modo padrão, com as
+falhas propositais:
+
+```bash
+node src/server.js        # ou: npm start
+```
+
+A API sobe em `http://localhost:3001`.
+
+**Terminal 2: front**, neste repositório:
+
+```bash
+npm install
+npm run dev               # http://localhost:5173
+```
+
+Para apontar para outra URL da API, use `VITE_API_URL` (o padrão é `http://localhost:3001`). O
+front chama a API direto: o CORS dela libera qualquer origem, e não há proxy.
+
+Outros comandos:
+
+```bash
+npm test                  # testes (Vitest, uma execução)
+npm run lint              # oxlint
+npm run build             # tsc -b + build do Vite
+```
+
 ## Reformulação visual de 27 de novembro de 2026
 
 A atualização é restrita à aparência: identidade no cabeçalho, marca-d'água, espaçamentos,
@@ -51,38 +82,21 @@ Na confirmação de descarte, ← e → movem o foco entre "Não" e "Sim". Nas p
 inicial continua em "Não", o Esc equivale a "Não", o clique fora não faz nada e o foco volta ao
 painel ao fechar.
 
-## Como rodar
-
-Requisito: **Node 22** (há um `.nvmrc`).
-
-**Terminal 1: API**, na pasta da RabbITech API (fora deste repositório), no modo padrão, com as
-falhas propositais:
-
-```bash
-node src/server.js        # ou: npm start
-```
-
-A API sobe em `http://localhost:3001`.
-
-**Terminal 2: front**, neste repositório:
-
-```bash
-npm install
-npm run dev               # http://localhost:5173
-```
-
-Para apontar para outra URL da API, use `VITE_API_URL` (o padrão é `http://localhost:3001`). O
-front chama a API direto: o CORS dela libera qualquer origem, e não há proxy.
-
-Outros comandos:
-
-```bash
-npm test                  # testes (Vitest, uma execução)
-npm run lint              # oxlint
-npm run build             # tsc -b + build do Vite
-```
-
 ## Decisões e por quê
+
+Fluxo da listagem, conferido em `src/hooks/useLeadsQuery.ts` e `src/App.tsx`:
+
+```mermaid
+flowchart TD
+    A["Clique no filtro ou na página"]
+    B["Estado query: status, page, reloadKey<br/>filtro novo volta à página 1; Tentar de novo soma 1 ao reloadKey<br/>chave da consulta = status|page|reloadKey"]
+    C["useEffect a cada query nova<br/>timer de 300 ms só na troca de filtro; página e Tentar de novo: 0 ms<br/>a limpeza marca ignore = true e cancela o timer anterior"]
+    D["listLeads: fetch GET /leads<br/>response.ok falso vira ApiError; falha de rede vira NetworkError"]
+    E["Flag ignore da execução<br/>true: resposta de consulta antiga, descartada sem gravar nada<br/>false: grava o resultado"]
+    F["Tela<br/>sucesso: novos dados<br/>falha com dados: lista antiga com aviso e Tentar de novo<br/>falha sem dados: aviso de erro e Tentar de novo"]
+    A --> B --> C --> D --> E --> F
+    F -. "Tentar de novo" .-> B
+```
 
 | Decisão | Por quê |
 |---|---|
