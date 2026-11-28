@@ -2,7 +2,8 @@
   overflow-x: auto; /* em telas estreitas, só a tabela rola na horizontal */
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
   transition: opacity 150ms ease;
 }
 
@@ -13,7 +14,7 @@
 
 /* Linhas de outra consulta (filtro/página diferentes do selecionado). */
 .stale {
-  border-left: 4px solid var(--color-brand-slate);
+  border-left: 4px solid var(--color-border-strong);
 }
 
 /* Última consulta falhou: dados possivelmente desatualizados. */
@@ -27,7 +28,7 @@
 
 .staleCaption {
   padding: var(--space-2) var(--space-4);
-  background: var(--color-page);
+  background: var(--color-surface-muted);
   border-bottom: 1px solid var(--color-border);
   color: var(--color-text-muted);
   font-size: 13px;
@@ -40,13 +41,16 @@
 
 .table {
   width: 100%;
-  min-width: 760px;
+  min-width: 960px;
   border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .table th,
 .table td {
-  padding: var(--space-3) var(--space-4);
+  height: 48px;
+  padding: 10px 20px;
   text-align: left;
   vertical-align: middle;
   border-bottom: 1px solid var(--color-border);
@@ -58,19 +62,19 @@
 }
 
 .table th {
-  background: var(--color-page);
+  height: 46px;
+  background: var(--color-surface-muted);
   color: var(--color-text-muted);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.02em;
 }
 
 .table tbody tr:hover td {
-  background: #fafafb;
+  background: var(--color-surface-hover);
 }
 
 .name {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .numeric {
@@ -79,8 +83,11 @@
 
 /* Etiquetas de status: só tons da marca; o texto sempre presente carrega o significado. */
 .status {
-  display: inline-block;
-  padding: 2px var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 2px 10px;
   border: 1px solid transparent;
   border-radius: 999px;
   font-size: 12.5px;
@@ -90,18 +97,18 @@
 
 .statusNovo {
   background: var(--color-surface);
-  border-color: var(--color-brand-slate);
-  color: var(--color-brand-slate);
+  border-color: var(--color-badge-outline);
+  color: var(--color-badge-outline);
 }
 
 .statusEmContato {
-  background: var(--color-brand-silver);
-  color: var(--color-brand-ink);
+  background: var(--color-badge-soft);
+  color: var(--color-badge-soft-text);
 }
 
 .statusConvertido {
-  background: var(--color-brand-slate);
-  color: #ffffff;
+  background: var(--color-badge-solid);
+  color: var(--color-badge-solid-text);
 }
 
 .empty {
@@ -115,7 +122,12 @@
   height: 12px;
   width: 70%;
   border-radius: var(--radius-sm);
-  background: linear-gradient(90deg, #eceef1 25%, #f6f7f8 50%, #eceef1 75%);
+  background: linear-gradient(
+    90deg,
+    var(--color-skeleton) 25%,
+    var(--color-skeleton-highlight) 50%,
+    var(--color-skeleton) 75%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.2s ease-in-out infinite;
 }
@@ -133,7 +145,20 @@
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrapper {
+    transition: none;
+  }
+
+  .skeleton {
+    animation: none;
+  }
 }

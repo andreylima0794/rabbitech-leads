@@ -115,6 +115,10 @@ function App() {
     <>
       <header className={styles.brandBar}>
         <div className={styles.container}>
+          <span className={styles.brandIdentity}>
+            <span className={styles.brandSymbol} aria-hidden="true" />
+            <span className={styles.brandName}>RabbITech</span>
+          </span>
           <span className={styles.brandTitle}>Gestão de clientes</span>
         </div>
       </header>

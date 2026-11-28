@@ -1,21 +1,35 @@
 .pagination {
-  display: flex;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-self: flex-start;
   align-items: center;
+  width: fit-content;
+  max-width: 100%;
   gap: var(--space-2);
 }
 
 .pages {
   display: flex;
+  flex: none;
   gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.pages > li {
+  display: flex;
+  flex: none;
+}
+
 .step,
 .pageButton {
-  min-width: 36px;
-  height: 36px;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 38px;
   padding: 0 var(--space-3);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -23,19 +37,26 @@
   color: var(--color-text);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .step:hover:not(:disabled),
 .pageButton:hover:not(:disabled) {
-  border-color: var(--color-brand-slate);
+  background: var(--color-surface-hover);
+  border-color: var(--color-border-strong);
 }
 
 .pageButton[aria-current='page'] {
-  background: var(--color-brand-ink);
-  border-color: var(--color-brand-ink);
-  color: #ffffff;
+  background: var(--color-action);
+  border-color: var(--color-action);
+  color: var(--color-on-action);
   font-weight: 600;
+}
+
+.pageButton[aria-current='page']:hover:not(:disabled) {
+  background: var(--color-action-hover);
+  border-color: var(--color-action-hover);
 }
 
 .step:disabled,
@@ -65,5 +86,12 @@
 
   .compact {
     display: inline;
+    font-size: 13px;
+  }
+
+  .step {
+    min-height: 40px;
+    padding-inline: var(--space-2);
+    font-size: 13px;
   }
 }

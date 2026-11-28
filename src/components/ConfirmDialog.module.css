@@ -1,11 +1,16 @@
 .dialog {
-  width: min(400px, calc(100vw - 32px));
-  padding: var(--space-5);
-  border: 0;
-  border-radius: var(--radius-md);
+  position: fixed;
+  inset: 0;
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: var(--space-6);
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
   color: var(--color-text);
-  box-shadow: 0 16px 48px rgba(10, 11, 19, 0.28);
+  box-shadow: var(--shadow-dialog);
 }
 
 /* Fundo extra sobre o painel, sem novo desfoque (o painel já está acima do fundo desfocado). */
@@ -14,19 +19,23 @@
 }
 
 .title {
-  font-size: 18px;
+  font-size: 22px;
   font-weight: 700;
   font-stretch: 112.5%;
+  letter-spacing: -0.025em;
 }
 
 .message {
   margin-top: var(--space-2);
   color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-3);
-  margin-top: var(--space-5);
+  margin-top: var(--space-6);
 }
