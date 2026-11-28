@@ -627,11 +627,19 @@ As mensagens fixas foram aprovadas em Q9 com estas condições:
   - `describeCreateLeadError()` aplica a tabela da §8.3. Com 5xx, a mensagem fixa do frontend é
     usada **mesmo quando o servidor manda uma mensagem**.
   - Verificado contra a API real, sem gravar nada:
-    - listagem 200 (`total` 42; `Novo` = 18);
+    - listagem sem o parâmetro `status` 200 (`total` 42) e com `status=Novo` 200 (`total` 18);
     - 400 de status inválido;
     - 400 de e-mail inválido no POST;
     - 500 proposital;
     - `NetworkError` com uma porta sem servidor.
+  - **Nova verificação (27/11/2026, por HTTP, depois de o responsável reiniciar a API):**
+    - `GET /leads?page=1&limit=10`, **sem** `status`: 200, `total` 42, igual ao `/health`
+      (`leads: 42`);
+    - com `status`: `Novo` = 18, `Em contato` = 19, `Convertido` = 5. A soma, 18 + 19 + 5 = 42,
+      é igual ao total sem `status`: omitir o parâmetro lista todos;
+    - a primeira chamada com `status=Novo` respondeu 500 `INTERNAL_ERROR` ("Falha temporária no
+      servidor. Tente novamente."). Foi uma das falhas propositais (cerca de 10%) do README da
+      API; repetida, respondeu 200.
 
 ---
 

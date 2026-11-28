@@ -143,7 +143,9 @@ flowchart TD
   - **CORS:** a chamada direta de `http://localhost:5173` funciona, porque a API responde com
     `Access-Control-Allow-Origin: *` e aceita o preflight do `POST` (especificação, §2);
   - **status omitido lista todos:** "Todos" consulta sem o parâmetro `status`, e a API devolve a
-    base inteira (`total` 42; especificação, §2 e §9).
+    base inteira. Na verificação de 27/11/2026, sem `status` veio `total` 42, igual à soma dos três
+    filtros (18 + 19 + 5); um 500 no "Novo" foi falha proposital e, repetido, deu 200
+    (especificação, §2 e §9).
 - **Lista antiga na tela:** quando a consulta falha, a tabela continua mostrando os dados da última
   consulta que deu certo, com aviso e marcação de desatualizada.
 - **`<dialog>` fora dos testes automatizados:** o jsdom não implementa `showModal()`/`close()`.
